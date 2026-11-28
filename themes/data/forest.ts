@@ -12,7 +12,7 @@ export const forestTheme: ThemeConfig = {
       popover: '#ffffff',
       popoverForeground: '#1a3a1a',
       primary: '#22c55e',
-      primaryForeground: '#ffffff',
+      primaryForeground: '#101521',
       secondary: '#f0fdf4',
       secondaryForeground: '#1a3a1a',
       muted: '#f1f5f1',

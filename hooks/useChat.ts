@@ -23,10 +23,13 @@ export function useChat() {
     setConversation(data);
     setPersistent(saveConversation(data));
   };
-  const clear = () => {
+  const stop = () => {
     request.current?.abort();
     request.current = null;
     setLoading(false);
+  };
+  const clear = () => {
+    stop();
     setError('');
     update(newConversation());
   };
@@ -114,5 +117,6 @@ export function useChat() {
     persistent,
     send,
     clear,
+    stop,
   };
 }

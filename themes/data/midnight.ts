@@ -12,7 +12,7 @@ export const midnightTheme: ThemeConfig = {
       popover: '#ffffff',
       popoverForeground: '#1e1b4b',
       primary: '#6366f1',
-      primaryForeground: '#ffffff',
+      primaryForeground: '#000000',
       secondary: '#eef2ff',
       secondaryForeground: '#312e81',
       muted: '#f1f5f9',

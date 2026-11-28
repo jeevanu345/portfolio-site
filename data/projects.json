@@ -8,7 +8,18 @@
     "demo_url": "",
     "stars": 0,
     "priority": 10,
-    "category": "Systems Project"
+    "category": "Systems Project",
+    "slug": "raftkv",
+    "caseStudy": {
+      "problem": "A key-value store needs to keep replicas consistent when servers fail or cannot reach each other.",
+      "architecture": [
+        "Redis-compatible client commands",
+        "Rust Raft state machine",
+        "gRPC peer transport"
+      ],
+      "evidence": "The repository includes a deterministic simulator for inspecting consensus behavior independently of real network timing.",
+      "tradeoff": "Keeping network and storage effects outside the consensus core makes scenarios easier to reproduce and puts transport and persistence behind explicit boundaries."
+    }
   },
   {
     "title": "Code-Repair-Agent with Execution-Grounded RL",
@@ -19,7 +30,40 @@
     "demo_url": "",
     "stars": 0,
     "priority": 9,
-    "category": "AI/ML Project"
+    "category": "AI/ML Project",
+    "slug": "code-repair-agent",
+    "caseStudy": {
+      "problem": "A patch that looks plausible can still fail the repository\u2019s real tests.",
+      "architecture": [
+        "SWE-bench issue and repository",
+        "Agent proposes a patch",
+        "Isolated tests supply the training reward"
+      ],
+      "evidence": "The project documents an execution-grounded reinforcement learning pipeline built around actual test outcomes.",
+      "tradeoff": "Execution supplies a stronger signal than text similarity and makes the reward loop depend on container startup and test runtime."
+    }
+  },
+  {
+    "title": "TapCart",
+    "tagline": "An NFC-oriented retail prototype for product lookup, checkout, store inventory, and order management.",
+    "year": 2024,
+    "badges": ["Next.js", "TypeScript", "PostgreSQL", "NFC"],
+    "github_url": "https://github.com/jeevanu345/TapCart",
+    "demo_url": "",
+    "stars": 0,
+    "priority": 8,
+    "category": "Retail prototype",
+    "slug": "tapcart",
+    "caseStudy": {
+      "problem": "Customers need a quick path from a physical product to checkout, while stores need a way to keep inventory and orders organized.",
+      "architecture": [
+        "Customer product lookup and checkout",
+        "Store inventory and orders",
+        "Admin store approval"
+      ],
+      "evidence": "The public repository documents separate customer, store, and admin flows, with PostgreSQL setup and CSV product import.",
+      "tradeoff": "The prototype separates workflows by role so each surface can focus on its own tasks. Local setup requires database configuration, and SMS verification requires a provider."
+    }
   },
   {
     "title": "NCERT RAG Bot: AI-Powered NCERT Tutor",
@@ -36,7 +80,7 @@
     "github_url": "https://github.com/jeevanu345/NCERT-RAG-Bot",
     "demo_url": "",
     "stars": 0,
-    "priority": 8,
+    "priority": 7,
     "category": "AI/ML Project"
   },
   {
@@ -54,7 +98,7 @@
     "github_url": "https://github.com/jeevanu345/instant-canteen",
     "demo_url": "",
     "stars": 0,
-    "priority": 7,
+    "priority": 6,
     "category": "Web Project"
   },
   {
@@ -71,26 +115,8 @@
     "github_url": "https://github.com/jeevanu345/ai-music-recommendation",
     "demo_url": "",
     "stars": 0,
-    "priority": 6,
-    "category": "AI/ML Project"
-  },
-  {
-    "title": "Aislewing: NFC-Based Smart Retail System",
-    "tagline": "IoT-integrated retail platform enabling tap-to-shop purchases and real-time inventory sync across devices via NFC technology.",
-    "year": 2024,
-    "badges": [
-      "NFC",
-      "IoT",
-      "React Native",
-      "Node.js",
-      "Express.js",
-      "Cloud APIs"
-    ],
-    "github_url": "https://github.com/jeevanu345/Aislewing",
-    "demo_url": "",
-    "stars": 0,
     "priority": 5,
-    "category": "IoT Project"
+    "category": "AI/ML Project"
   },
   {
     "title": "COVID-19 Genome Mutation Visualization Tool",

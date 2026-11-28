@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bot, Send, X } from 'lucide-react';
+import Link from 'next/link';
 import { useChat } from '../hooks/useChat';
 import { MAX_CONTENT } from '../lib/chat';
 
-export default function ChatPanel({ onClose }: { onClose?: () => void }) {
-  const { messages, ready, loading, error, persistent, send, clear } =
+export default function ChatPanel({
+  onClose,
+  active = true,
+}: {
+  onClose?: () => void;
+  active?: boolean;
+}) {
+  const { messages, ready, loading, error, persistent, send, clear, stop } =
     useChat();
   const [input, setInput] = useState('');
   const scroller = useRef<HTMLDivElement>(null);
@@ -15,8 +22,9 @@ export default function ChatPanel({ onClose }: { onClose?: () => void }) {
       scroller.current.scrollTop = scroller.current.scrollHeight;
   }, [messages, loading, error]);
   useEffect(() => {
-    textarea.current?.focus();
-  }, []);
+    if (active && onClose) textarea.current?.focus({ preventScroll: true });
+    if (!active) stop();
+  }, [active]);
   const submit = () => {
     if (!ready || loading || !input.trim()) return;
     follow.current = true;
@@ -26,13 +34,23 @@ export default function ChatPanel({ onClose }: { onClose?: () => void }) {
   return (
     <section
       aria-label="Sequoia AI chat"
+      onKeyDown={event => {
+        if (event.key === 'Escape' && onClose) {
+          event.stopPropagation();
+          onClose();
+        }
+      }}
       className="flex flex-col h-full min-h-0 bg-background text-foreground"
     >
       <header className="border-b border-border p-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <Bot aria-hidden="true" size={24} />
           <div>
-            <h1 className="font-semibold">Sequoia AI</h1>
+            {onClose ? (
+              <h2 className="font-semibold">Sequoia AI</h2>
+            ) : (
+              <h1 className="font-semibold">Sequoia AI</h1>
+            )}
             <p className="text-xs text-muted-foreground">
               Jeevan U Gowda’s portfolio assistant
             </p>
@@ -82,7 +100,11 @@ export default function ChatPanel({ onClose }: { onClose?: () => void }) {
             <Bot className="mx-auto text-primary" size={32} />
             <h2 className="text-xl">Ask Sequoia AI</h2>
             <p className="text-sm text-muted-foreground">
-              Ask about Jeevan’s projects, skills, or education.
+              Ask about Jeevan’s projects, skills, or education.{' '}
+              <Link href="/projects">
+                <a className="underline">Browse project sources</a>
+              </Link>
+              .
             </p>
             {[
               'What projects has Jeevan built?',
@@ -127,28 +149,26 @@ export default function ChatPanel({ onClose }: { onClose?: () => void }) {
           </div>
         ))}
         {loading && (
-          <p
-            role="status"
-            className="text-sm text-muted-foreground animate-pulse"
-          >
+          <p role="status" className="text-sm text-muted-foreground">
             Sequoia AI is thinking…
           </p>
         )}
         {error && (
-          <div role="alert" className="text-sm">
-            <p>{error}</p>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => {
-                follow.current = true;
-                void send('', true);
-              }}
-              className="underline py-2"
-            >
-              Retry response
-            </button>
-          </div>
+          <p role="alert" className="text-sm">
+            {error}
+          </p>
+        )}
+        {!loading && messages[messages.length - 1]?.role === 'user' && (
+          <button
+            type="button"
+            onClick={() => {
+              follow.current = true;
+              void send('', true);
+            }}
+            className="underline min-h-[44px]"
+          >
+            Retry response
+          </button>
         )}
       </div>
       <form
@@ -163,6 +183,15 @@ export default function ChatPanel({ onClose }: { onClose?: () => void }) {
             ? 'History stays in this browser for up to 30 days. Shared device? Start a new chat when finished.'
             : 'Browser storage unavailable. History lasts until you leave this chat.'}
         </p>
+        {loading && (
+          <button
+            type="button"
+            className="underline min-h-[44px]"
+            onClick={stop}
+          >
+            Stop response
+          </button>
+        )}
         <div className="flex items-end gap-2">
           <textarea
             ref={textarea}
@@ -172,7 +201,6 @@ export default function ChatPanel({ onClose }: { onClose?: () => void }) {
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => {
-              if (e.key === 'Escape' && onClose) onClose();
               if (
                 e.key === 'Enter' &&
                 !e.shiftKey &&

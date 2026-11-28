@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 
 export default function EmailBox() {
   const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<{ text: string; error?: boolean }>();
 
   // EmailJS public browser identifiers; the recipient is fixed in the template.
   const serviceID = 'service_h0ee3dl';
@@ -74,6 +75,7 @@ export default function EmailBox() {
       return;
     sendingRef.current = true;
     setLoading(true);
+    setStatus(undefined);
     const templateParams = {
       from_name: senderEmail,
       reply_to: senderEmail,
@@ -102,13 +104,12 @@ export default function EmailBox() {
           // A storage restriction must not turn a successful send into an error.
         }
 
-        toast.success('Email sent successfully!', {
-          description: `Thanks for reaching out! I'll get back to you soon :)`,
-        });
+        setStatus({ text: 'Message sent. Thanks for reaching out.' });
       })
       .catch(() => {
-        toast.error('Failed to send email', {
-          description: 'Something went wrong. Please try again later.',
+        setStatus({
+          text: 'Message could not be sent. Your text is still here. Try again or use the email link.',
+          error: true,
         });
       })
       .finally(() => {
@@ -160,6 +161,7 @@ export default function EmailBox() {
       <Button disabled={loading} type="submit">
         {loading ? 'Sending…' : 'Send me an email!'}
       </Button>
+      {status && <p role={status.error ? 'alert' : 'status'}>{status.text}</p>}
     </form>
   );
 }

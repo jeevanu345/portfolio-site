@@ -1,4 +1,3 @@
-import { ProjectCardProps } from '../components/ProjectCard';
 import projectsData from '../data/projects.json';
 
 export const unixToDate = (unix: number): string => {
@@ -12,31 +11,30 @@ export const unixToDate = (unix: number): string => {
   return `${dayName}, ${monthName} ${blogDateDay} ${year}`;
 };
 
-export const fetchProjectsStar = async () => {
-  const tempProjectList: ProjectCardProps[] = projectsData;
-  const apiCallUrls = [];
-  for (let i = 0; i < tempProjectList.length; i++) {
-    const project = tempProjectList[i];
-    const repoUrl =
-      'https://api.github.com/repos/' +
-      project.github_url.split('/').slice(-2).join('/');
-    apiCallUrls.push('/api/fetchStars?repoUrl=' + repoUrl);
-  }
-  const res = await Promise.all(
-    apiCallUrls.map(url => fetch(url).then(res => res.json()))
-  );
-  res.forEach((data, i) => {
-    const html_url = data.html_url;
-    const stars = data.stars;
-    tempProjectList.map(project => {
-      if (project.github_url == html_url) {
-        project.stars = stars;
+export async function fetchProjectsStar(signal?: AbortSignal) {
+  return Promise.all(
+    projectsData.map(async project => {
+      const repoUrl = project.github_url.replace(
+        'https://github.com/',
+        'https://api.github.com/repos/'
+      );
+      try {
+        const result = await fetch(
+          `/api/fetchStars?repoUrl=${encodeURIComponent(repoUrl)}`,
+          { signal }
+        );
+        if (result.ok) {
+          const data = await result.json();
+          if (typeof data.stars === 'number')
+            return { ...project, stars: data.stars };
+        }
+      } catch {
+        // Local project data remains available when GitHub or the network fails.
       }
       return project;
-    });
-  });
-  return tempProjectList;
-};
+    })
+  );
+}
 
 export const badgeImage: {
   [badge: string]: string;

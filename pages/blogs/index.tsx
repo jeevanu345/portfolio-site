@@ -4,7 +4,6 @@ import fs from 'fs';
 import matter from 'gray-matter';
 import BlogPost from '../../components/BlogPost';
 import type FrontMatter from '../../interfaces/FrontMatter';
-import Image from 'next/image';
 import ReactGA from 'react-ga4';
 import { useEffect } from 'react';
 
@@ -21,29 +20,27 @@ const Blogs: NextPage<Props> = ({ blogList }) => {
     ReactGA.send({ hitType: 'pageview', page: '/blogs', title: 'Blogs page' });
   }, []);
   return (
-    <>
-      <div className="mx-20 px-6 py-6">
-        {blogList.map(({ slug, frontmatter }) => {
-          return <BlogPost key={slug} link={slug} frontmatter={frontmatter} />;
-        })}
-      </div>
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-        <Image
-          width={900}
-          height={500}
-          src="/undercons.gif"
-          alt="underconstruction gif"
-        />
-      </div>
-    </>
+    <section className="portfolio-projects">
+      <header className="portfolio-page-header">
+        <h1>Writing</h1>
+      </header>
+      {blogList.length ? (
+        blogList.map(({ slug, frontmatter }) => (
+          <BlogPost key={slug} link={slug} frontmatter={frontmatter} />
+        ))
+      ) : (
+        <p>There are no published articles yet.</p>
+      )}
+    </section>
   );
 };
 
 export default Blogs;
 
 export async function getStaticProps() {
-  const blogs = fs.readdirSync(path.join('blogs'));
-  console.log(blogs);
+  const blogs = fs
+    .readdirSync(path.join('blogs'))
+    .filter(file => file.endsWith('.mdx') && file !== 'sample.mdx');
   const blogList = blogs.map(blog => {
     const slug = blog.replace('.mdx', '');
     const fileData = fs.readFileSync(path.join('blogs', blog), 'utf-8');
