@@ -12,7 +12,7 @@ export const lavenderTheme: ThemeConfig = {
       popover: '#ffffff',
       popoverForeground: '#4c1d95',
       primary: '#8b5cf6',
-      primaryForeground: '#000000',
+      primaryForeground: '#ffffff',
       secondary: '#f3e8ff',
       secondaryForeground: '#581c87',
       muted: '#faf5ff',

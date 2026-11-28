@@ -12,7 +12,7 @@ export const emeraldTheme: ThemeConfig = {
       popover: '#ffffff',
       popoverForeground: '#052e16',
       primary: '#059669',
-      primaryForeground: '#101521',
+      primaryForeground: '#ffffff',
       secondary: '#dcfce7',
       secondaryForeground: '#14532d',
       muted: '#f1f5f9',
