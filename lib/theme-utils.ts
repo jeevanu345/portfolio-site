@@ -156,32 +156,19 @@ export const getCurrentThemeFromCSS = (): Partial<ThemeConfig> => {
   };
 };
 
-// Function to smoothly transition between themes
-export const applyThemeWithTransition = (
-  theme: ThemeConfig,
-  mode: 'light' | 'dark' = 'light',
-  duration: number = 300
-): void => {
-  const root = document.documentElement;
-
-  // Add transition to root element
-  root.style.transition = `all ${duration}ms ease-in-out`;
-
-  // Apply the theme
-  applyTheme(theme, mode);
-
-  // Remove transition after animation completes
-  setTimeout(() => {
-    root.style.transition = '';
-  }, duration);
-};
-
 // Utility to save theme preference to localStorage
 export const saveThemePreference = (
   themeName: string,
   mode: 'light' | 'dark'
 ): void => {
-  localStorage.setItem('theme-preference', JSON.stringify({ themeName, mode }));
+  try {
+    localStorage.setItem(
+      'theme-preference',
+      JSON.stringify({ themeName, mode })
+    );
+  } catch {
+    // The current theme can still be applied without persistent storage.
+  }
 };
 
 // Utility to load theme preference from localStorage
@@ -193,29 +180,15 @@ export const loadThemePreference = (): {
     const saved = localStorage.getItem('theme-preference');
     if (saved) {
       const parsed = JSON.parse(saved);
-      return parsed;
+      if (
+        typeof parsed?.themeName === 'string' &&
+        (parsed.mode === 'light' || parsed.mode === 'dark')
+      )
+        return parsed;
     }
     return null;
   } catch {
     return null;
-  }
-};
-
-// Utility to instantly apply saved theme from localStorage CSS variables
-// This provides immediate theme application without waiting for theme loading
-export const applyInstantThemeFromCache = (): boolean => {
-  try {
-    const cachedTheme = localStorage.getItem('theme-cache');
-    const cachedMode = localStorage.getItem('theme-mode-cache');
-
-    if (cachedTheme && cachedMode) {
-      // Just returning true to allow the theme manager to know there is a cache
-      // The actual CSS variables application is handled by applyTheme
-      return true;
-    }
-    return false;
-  } catch {
-    return false;
   }
 };
 

@@ -12,7 +12,7 @@ export const airTheme: ThemeConfig = {
       popover: '#ffffff',
       popoverForeground: '#334155',
       primary: '#6366f1',
-      primaryForeground: '#ffffff',
+      primaryForeground: '#000000',
       secondary: '#f1f5f9',
       secondaryForeground: '#334155',
       muted: '#f8fafc',

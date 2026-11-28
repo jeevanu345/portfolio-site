@@ -1,64 +1,37 @@
-@import url('../fonts/Arialic/arialic.css');
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&family=Inter:wght@100;200;300;400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    /* 
-     * Minimal fallback theme variables for SSR and initial load
-     * These will be immediately overridden by the theme manager JavaScript
-     * Only keeping essential variables that are needed before JS loads
-     */
-
-    /* Core colors - using default theme as fallback */
-    --background: #ffffff;
-    --foreground: #000000;
-    --primary: #ff0059;
+    --background: #f7f8fc;
+    --foreground: #171b28;
+    --card: #ffffff;
+    --primary: #334c9b;
     --primary-foreground: #ffffff;
-    --muted: #f0f0f0;
-    --muted-foreground: #333333;
-    --border: #000000;
-
-    /* Essential font variables */
-    --font-sans: Sora, Inter, sans-serif;
-    --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-    --font-mono: Space Mono, monospace;
-
-    /* Layout essentials */
-    --radius: 0px;
+    --muted: #e9edf6;
+    --muted-foreground: #465168;
+    --border: #c9d2e2;
+    --input: #77849c;
+    --ring: #334c9b;
+    --font-sans: Inter, system-ui, sans-serif;
+    --font-serif: ui-serif, Georgia, serif;
+    --font-mono: ui-monospace, monospace;
+    --radius: 8px;
   }
 
-  /* 
-   * Dark mode fallback - minimal essential variables
-   * These will be immediately overridden by the theme manager
-   */
   .dark {
-    --background: #000000;
-    --foreground: #ffffff;
-    --primary: #ff6666;
-    --muted: #333333;
-    --muted-foreground: #cccccc;
-    --border: #ffffff;
+    --background: #171922;
+    --foreground: #f5f6fa;
+    --card: #202532;
+    --primary: #aec3ff;
+    --primary-foreground: #172748;
+    --muted: #293041;
+    --muted-foreground: #bbc5da;
+    --border: #3e4961;
+    --input: #8595ad;
+    --ring: #aec3ff;
   }
-
-  /* Smooth transitions for theme changes - excluding cursor and transform properties */
-  * {
-    transition-property:
-      color, background-color, border-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 200ms;
-  }
-}
-
-* {
-  cursor: none;
-}
-
-button {
-  cursor: none;
 }
 
 .btnWithSlider {
@@ -229,50 +202,6 @@ button {
     var(--offset-diagonal) var(--offset-diagonal) 0 var(--ray-size),
     calc(var(--offset-diagonal) * -1) var(--offset-diagonal) 0 var(--ray-size),
     var(--offset-diagonal) calc(var(--offset-diagonal) * -1) 0 var(--ray-size);
-}
-
-.triggerLoader {
-  animation: width-animate-90 3000ms forwards;
-}
-
-.trigeerLoaderDone {
-  animation: width-animate-90-to-full 300ms forwards;
-}
-
-@keyframes width-animate-90 {
-  0% {
-    width: 0%;
-  }
-
-  20% {
-    width: 40%;
-  }
-
-  40% {
-    width: 60%;
-  }
-
-  80% {
-    width: 60%;
-  }
-
-  100% {
-    width: 90%;
-  }
-}
-
-@keyframes width-animate-90-to-full {
-  0% {
-    width: 90%;
-  }
-
-  99% {
-    width: 100%;
-  }
-
-  100% {
-    width: 0%;
-  }
 }
 
 @keyframes popupBounce {

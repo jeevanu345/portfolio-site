@@ -10,10 +10,8 @@ import {
 } from '../themes';
 import {
   applyTheme,
-  applyThemeWithTransition,
   saveThemePreference,
   loadThemePreference,
-  applyInstantThemeFromCache,
   saveThemeWithCache,
 } from '../lib/theme-utils';
 import ReactGA from 'react-ga4';
@@ -49,7 +47,11 @@ export interface UseThemeManagerReturn {
 }
 
 export const useThemeManager = (): UseThemeManagerReturn => {
-  const { theme: nextTheme, setTheme: setNextTheme } = useTheme();
+  const {
+    theme: nextTheme,
+    resolvedTheme,
+    setTheme: setNextTheme,
+  } = useTheme();
   const [currentTheme, setCurrentTheme] = useState<ThemeConfig | null>(null);
   const [availableThemes, setAvailableThemes] = useState<ThemeConfig[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -66,7 +68,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
   });
 
   // Get current mode from next-themes
-  const mode = (nextTheme as 'light' | 'dark') || 'light';
+  const mode = resolvedTheme === 'dark' ? 'dark' : 'light';
 
   // Initialize theme on mount (only once)
   useEffect(() => {
@@ -79,20 +81,9 @@ export const useThemeManager = (): UseThemeManagerReturn => {
         // Clean up any invalid theme preferences first
         cleanupInvalidThemePreference();
 
-        // Apply cached theme INSTANTLY to eliminate loading flash
-        const hasInstantTheme = applyInstantThemeFromCache();
-
         // Check for saved preference FIRST before loading any theme
         const savedPreference = loadThemePreference();
-        let themeToLoad = 'default';
-        let modeToUse = mode;
-
-        if (savedPreference) {
-          themeToLoad = savedPreference.themeName;
-          modeToUse = savedPreference.mode;
-        }
-
-        // Load the target theme (either saved or default)
+        const themeToLoad = savedPreference?.themeName || 'default';
         let targetTheme = await getThemeByName(themeToLoad);
 
         if (!targetTheme) {
@@ -115,21 +106,8 @@ export const useThemeManager = (): UseThemeManagerReturn => {
         // Apply the theme only once we know which one to use
         setCurrentTheme(targetTheme);
 
-        // Set the mode before applying the theme to avoid mode mismatch
-        if (savedPreference && savedPreference.mode !== mode) {
-          setNextTheme(savedPreference.mode);
-        }
-
-        // Apply the theme with the correct mode (only if we didn't apply instant theme, or if theme differs)
-        if (
-          !hasInstantTheme ||
-          savedPreference?.themeName !== targetTheme.name
-        ) {
-          applyTheme(targetTheme, modeToUse);
-        }
-
-        // Cache the theme for next time
-        saveThemeWithCache(targetTheme, modeToUse);
+        applyTheme(targetTheme, mode);
+        saveThemeWithCache(targetTheme, mode);
       } catch (error) {
         console.error('Error initializing theme:', error);
         // Create a minimal fallback theme
@@ -255,15 +233,15 @@ export const useThemeManager = (): UseThemeManagerReturn => {
         getThemeByName(savedPreference.themeName).then(correctTheme => {
           if (correctTheme) {
             setCurrentTheme(correctTheme);
-            applyThemeWithTransition(correctTheme, mode, 200);
+            applyTheme(correctTheme, mode);
             return;
           }
           // Apply current theme with new mode if no correct theme found
-          applyThemeWithTransition(currentTheme, mode, 200);
+          applyTheme(currentTheme, mode);
         });
       } else {
         // Apply current theme with new mode
-        applyThemeWithTransition(currentTheme, mode, 200);
+        applyTheme(currentTheme, mode);
       }
     }
   }, [
@@ -288,7 +266,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
         });
 
         setCurrentTheme(theme);
-        applyThemeWithTransition(theme, mode);
+        applyTheme(theme, mode);
         saveThemeWithCache(theme, mode);
       } else {
         // Track theme fallback
@@ -304,7 +282,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
         const defaultTheme = await getThemeByName('default');
         if (defaultTheme) {
           setCurrentTheme(defaultTheme);
-          applyThemeWithTransition(defaultTheme, mode);
+          applyTheme(defaultTheme, mode);
           saveThemeWithCache(defaultTheme, mode);
         }
       }
@@ -335,7 +313,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
     (theme: ThemeConfig, themeMode?: 'light' | 'dark') => {
       const targetMode = themeMode || mode;
       setCurrentTheme(theme);
-      applyThemeWithTransition(theme, targetMode);
+      applyTheme(theme, targetMode);
       saveThemeWithCache(theme, targetMode);
 
       if (themeMode && themeMode !== mode) {
@@ -359,7 +337,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
       });
 
       setCurrentTheme(defaultTheme);
-      applyThemeWithTransition(defaultTheme, mode);
+      applyTheme(defaultTheme, mode);
       saveThemeWithCache(defaultTheme, mode);
     }
   }, [mode, availableThemes, currentTheme]);
@@ -389,7 +367,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
       }
 
       // Apply preview theme
-      applyThemeWithTransition(theme, targetMode, 200);
+      applyTheme(theme, targetMode);
 
       // Set temporary mode if different
       if (themeMode && themeMode !== mode) {
@@ -411,11 +389,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
       });
 
       // Restore original theme and mode
-      applyThemeWithTransition(
-        previewState.originalTheme,
-        previewState.originalMode,
-        200
-      );
+      applyTheme(previewState.originalTheme, previewState.originalMode);
       setCurrentTheme(previewState.originalTheme);
       setNextTheme(previewState.originalMode);
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
+import projects from '../../data/projects.json';
 
 export default function MetaTags() {
   const { asPath, pathname } = useRouter();
@@ -8,15 +9,28 @@ export default function MetaTags() {
   const pagePath = asPath.split(/[?#]/)[0];
   const canonical = `${siteUrl}${pagePath === '/' ? '/' : pagePath.replace(/\/$/, '')}`;
   const isHome = pathname === '/';
-  const title =
-    pathname === '/projects'
-      ? 'Projects | Jeevan U'
-      : 'Jeevan U | Developer Portfolio';
+  const project =
+    pathname === '/projects/[slug]'
+      ? projects.find(
+          item => item.slug === pagePath.split('/').filter(Boolean).pop()
+        )
+      : undefined;
+  const routeTitles: Record<string, string> = {
+    '/projects': 'Projects',
+    '/blogs': 'Writing',
+    '/sequoia': 'Sequoia AI',
+    '/404': 'Page not found',
+  };
+  const pageTitle = project?.title || routeTitles[pathname];
+  const title = pageTitle
+    ? `${pageTitle} | Jeevan U`
+    : 'Jeevan U | Developer Portfolio';
   const description =
-    pathname === '/projects'
-      ? 'Explore Jeevan U’s software projects in full-stack development, AI/ML, distributed systems, RAG, and IoT.'
-      : 'Jeevan U. Full-stack developer and AI/ML enthusiast in Bengaluru. Explore my projects at jeevanu.com.';
-  const indexable = isHome || pathname === '/projects';
+    project?.tagline ||
+    (pathname === '/projects'
+      ? 'Engineering projects by Jeevan U across distributed systems, applied AI, and product engineering.'
+      : 'Jeevan U builds software across distributed systems, applied AI, and the web.');
+  const indexable = isHome || pathname === '/projects' || !!project;
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [

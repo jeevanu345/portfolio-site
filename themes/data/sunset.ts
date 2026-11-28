@@ -12,7 +12,7 @@ export const sunsetTheme: ThemeConfig = {
       popover: '#ffffff',
       popoverForeground: '#431407',
       primary: '#f97316',
-      primaryForeground: '#ffffff',
+      primaryForeground: '#101521',
       secondary: '#ffedd5',
       secondaryForeground: '#7c2d12',
       muted: '#fff7ed',

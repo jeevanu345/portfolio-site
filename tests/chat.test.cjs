@@ -40,3 +40,27 @@ test('API validates input, limits methods and never returns provider internals',
     res=response(); await handler({method:'POST',body:{messages:[{role:'user',content:'Hello B'}]}},res); assert.equal(res.code,502); assert.equal(res.body.secret,undefined);
   } finally { global.fetch=original; if(previous===undefined)delete process.env.NVIDIA_API_KEY; else process.env.NVIDIA_API_KEY=previous; }
 });
+
+test('project stars only request repositories from the public project catalog', async () => {
+  const starsHandler = require('../pages/api/fetchStars.ts').default;
+  const original = global.fetch;
+  const calls = [];
+  global.fetch = async (url) => {
+    calls.push(url);
+    return { ok: true, json: async () => ({ stargazers_count: 2 }) };
+  };
+  try {
+    const invalid = response();
+    await starsHandler({ method: 'GET', query: { repoUrl: 'https://example.invalid/unknown' } }, invalid);
+    assert.equal(invalid.code, 400);
+    assert.deepEqual(calls, []);
+
+    const valid = response();
+    await starsHandler({ method: 'GET', query: { repoUrl: 'https://api.github.com/repos/jeevanu345/TapCart' } }, valid);
+    assert.equal(valid.code, 200);
+    assert.equal(valid.body.stars, 2);
+    assert.deepEqual(calls, ['https://api.github.com/repos/jeevanu345/TapCart']);
+  } finally {
+    global.fetch = original;
+  }
+});

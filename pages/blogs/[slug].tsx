@@ -32,7 +32,9 @@ export default function BlogPostPage({
 }
 
 export async function getStaticPaths() {
-  const blogs = fs.readdirSync(path.join('blogs'));
+  const blogs = fs
+    .readdirSync(path.join('blogs'))
+    .filter(file => file.endsWith('.mdx') && file !== 'sample.mdx');
   const paths = blogs.map(blog => {
     const slug = blog.replace('.mdx', '');
     return {
