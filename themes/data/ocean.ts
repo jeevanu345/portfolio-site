@@ -12,7 +12,7 @@ export const oceanTheme: ThemeConfig = {
       popover: '#ffffff',
       popoverForeground: '#0c4a6e',
       primary: '#0ea5e9',
-      primaryForeground: '#101521',
+      primaryForeground: '#ffffff',
       secondary: '#e0f2fe',
       secondaryForeground: '#0c4a6e',
       muted: '#f1f5f9',
