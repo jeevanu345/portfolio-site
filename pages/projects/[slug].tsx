@@ -2,7 +2,10 @@ import type { GetStaticPaths, GetStaticProps } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import projects from '../../data/projects.json';
-import type { ProjectCardProps } from '../../components/ProjectCard';
+import {
+  ProjectArt,
+  type ProjectCardProps,
+} from '../../components/ProjectCard';
 
 type CaseProject = ProjectCardProps & {
   slug: string;
@@ -36,6 +39,7 @@ export default function CaseStudy({ project }: { project: CaseProject }) {
         </a>
       </Link>
       <header>
+        <ProjectArt art={project.art} />
         <p className="portfolio-label">{project.category}</p>
         <h1>{project.title}</h1>
         <p>{project.tagline}</p>

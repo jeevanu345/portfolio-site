@@ -1,3 +1,4 @@
+import projects from '../../data/projects.json';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 // One cached snapshot for the home page and the project catalog.
@@ -48,7 +49,8 @@ export default async function summary(
         typeof repo.name === 'string' &&
         Number.isSafeInteger(repo.stargazers_count)
       ) {
-        counts[repo.name] = repo.stargazers_count;
+        if (projects.some(p => p.github_url.endsWith('/' + repo.name)))
+          counts[repo.name] = repo.stargazers_count;
         stars += repo.stargazers_count;
       }
     }

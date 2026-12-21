@@ -1,283 +1,154 @@
-import React, { useState, useEffect } from 'react';
-import { useThemeManager } from '../hooks/useThemeManager';
-import { Button } from './ui/button';
-import { Badge } from './ui/badge';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from './ui/tooltip';
-import { cn } from '@/lib/utils';
-import ReactGA from 'react-ga4';
+import { useEffect, useState, useRef } from 'react';
 import {
   Palette,
-  Flame,
+  Sparkles,
   Waves,
   TreePine,
   Mountain,
+  Flame,
   Wind,
-  Sparkles,
+  Sunset,
+  Moon,
+  Gem,
+  Flower2,
+  Sun,
 } from 'lucide-react';
+import { useThemeManager } from '../hooks/useThemeManager';
+import { flipTheme } from '../lib/flip-theme';
+import { applyTheme } from '../lib/theme-utils';
 
-interface ThemeOption {
-  name: string;
-  displayName: string;
-  icon: React.ComponentType<{ className?: string }>;
-  description: string;
-}
-
-const themeOptions: ThemeOption[] = [
-  {
-    name: 'default',
-    displayName: 'Default',
-    icon: Sparkles,
-    description: 'Classic theme',
-  },
-  {
-    name: 'fire',
-    displayName: 'Fire',
-    icon: Flame,
-    description: 'Warm and energetic',
-  },
-  {
-    name: 'ocean',
-    displayName: 'Ocean',
-    icon: Waves,
-    description: 'Cool and calming',
-  },
-  {
-    name: 'forest',
-    displayName: 'Forest',
-    icon: TreePine,
-    description: 'Natural and fresh',
-  },
-  {
-    name: 'earth',
-    displayName: 'Earth',
-    icon: Mountain,
-    description: 'Grounded and stable',
-  },
-  {
-    name: 'air',
-    displayName: 'Air',
-    icon: Wind,
-    description: 'Light and airy',
-  },
+const icons = [
+  Sparkles,
+  Waves,
+  TreePine,
+  Mountain,
+  Flame,
+  Wind,
+  Sunset,
+  Moon,
+  Gem,
+  Flower2,
 ];
-
+const swatches = [
+  '#e09f70',
+  '#38bdf8',
+  '#92d67e',
+  '#d0a281',
+  '#ff7865',
+  '#bcdfeb',
+  '#ffae78',
+  '#969dfa',
+  '#3edda7',
+  '#c99afb',
+];
 export interface FloatingThemeSelectorProps {
   className?: string;
 }
-
-export const FloatingThemeSelector: React.FC<FloatingThemeSelectorProps> = ({
+export default function FloatingThemeSelector({
   className = '',
-}) => {
-  const { currentTheme, mode, setTheme, isLoading } = useThemeManager();
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [animatedButtons, setAnimatedButtons] = useState<number[]>([]);
-
-  const handleThemeSelect = (themeName: string) => {
-    ReactGA.event({
-      category: 'Theme',
-      action: 'Floating Theme Change',
-      label: themeName,
-      value: 1,
-    });
-
-    setTheme(themeName);
-    setIsOpen(false);
-  };
-
-  const toggleThemeOptions = () => {
-    ReactGA.event({
-      category: 'Theme',
-      action: isOpen ? 'Close Floating Theme Menu' : 'Open Floating Theme Menu',
-      label: currentTheme?.name || 'unknown',
-      value: 1,
-    });
-
-    setIsOpen(!isOpen);
-
-    if (!isOpen) {
-      // Reset animated buttons when opening
-      setAnimatedButtons([]);
-
-      // Animate buttons one by one
-      themeOptions.forEach((_, index) => {
-        setTimeout(() => {
-          setAnimatedButtons(prev => [...prev, index]);
-        }, index * 80); // Increased delay for more noticeable sequential effect
-      });
-    }
-  };
-
-  // Calculate position for each theme option button
-  const getThemeOptionPosition = (index: number) => {
-    const totalOptions = themeOptions.length;
-    const radius =
-      typeof window !== 'undefined' && window.innerWidth < 768 ? 100 : 100; // Increased radius for more spacing
-    const startAngle = 120; // Start angle (in degrees)
-    const endAngle = 240; // End angle (in degrees)
-    const angleStep = (endAngle - startAngle) / (totalOptions - 1);
-    const angle = startAngle + index * angleStep;
-    const radian = (angle * Math.PI) / 180;
-
-    const x = Math.cos(radian) * radius;
-    const y = Math.sin(radian) * radius;
-
-    return { x, y };
-  };
-
-  // Close menu when clicking outside or on scroll
+}: FloatingThemeSelectorProps) {
+  const { currentTheme, themeMetadata, setTheme, mode, toggleMode, isLoading } =
+    useThemeManager();
+  const [open, setOpen] = useState(false);
+  const [label, setLabel] = useState('');
+  const trigger = useRef<HTMLButtonElement>(null);
+  const fan = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (
-        isOpen &&
-        !(e.target as Element).closest('.floating-theme-selector')
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    const handleScroll = () => {
-      if (isOpen) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('click', handleOutsideClick);
-      document.addEventListener('scroll', handleScroll);
+    if (!open) return;
+    function close() {
+      setOpen(false);
     }
-
+    function outside(e: Event) {
+      if (!fan.current?.contains(e.target as Node)) close();
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        close();
+        trigger.current?.focus();
+      }
+    }
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
+    window.addEventListener('scroll', close);
     return () => {
-      document.removeEventListener('click', handleOutsideClick);
-      document.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+      window.removeEventListener('scroll', close);
     };
-  }, [isOpen]);
-
-  // Clean up animated buttons when closing
-  useEffect(() => {
-    if (!isOpen) {
-      setAnimatedButtons([]);
-    }
-  }, [isOpen]);
-
-  if (isLoading) {
-    return (
-      <div className={cn('flex flex-col items-center', className)}>
-        <div className="flex items-center justify-center w-10 h-10 border-2 border-muted border-t-primary rounded-full animate-spin" />
-      </div>
-    );
-  }
-
+  }, [open]);
+  const current = currentTheme?.displayName || 'Midnight';
   return (
-    <TooltipProvider>
-      <div
-        className={cn(
-          'flex flex-col items-center floating-theme-selector',
-          className
-        )}
-      >
-        <div className="relative">
-          {/* Theme Option Buttons */}
-          {isOpen &&
-            themeOptions.map((theme, index) => {
-              const position = getThemeOptionPosition(index);
-              const IconComponent = theme.icon;
-              const isActive = currentTheme?.name === theme.name;
-              const isAnimated = animatedButtons.includes(index);
-
+    <>
+      <div className={'palette-wheel ' + className} ref={fan}>
+        <button
+          ref={trigger}
+          id="theme-selector-button"
+          aria-label={'Color palette, ' + current}
+          title={current}
+          aria-expanded={open}
+          disabled={isLoading}
+          onClick={() => {
+            setLabel('');
+            setOpen(!open);
+          }}
+        >
+          <Palette size={20} />
+        </button>
+        {open && (
+          <div
+            role="group"
+            aria-label="Choose a theme"
+            className="palette-options"
+          >
+            <strong>{label || current}</strong>
+            {themeMetadata.map(({ name, displayName }, i) => {
+              const angle = (i / 5 - 0.5) * Math.PI;
+              const Icon = icons[i] || Palette;
               return (
-                <div
-                  key={theme.name}
-                  className="absolute"
+                <button
+                  key={name}
                   style={{
-                    left: `${position.x}px`,
-                    top: `${position.y}px`,
+                    left: 126 + 89 * Math.cos(angle),
+                    top: 126 + 89 * Math.sin(angle),
+                    background: swatches[i],
+                    animationDelay: i * 24 + 'ms',
+                  }}
+                  aria-pressed={name === currentTheme?.name}
+                  aria-label={displayName}
+                  onMouseEnter={() => setLabel(displayName)}
+                  onMouseLeave={() => setLabel('')}
+                  onFocus={() => setLabel(displayName)}
+                  onClick={() => {
+                    void setTheme(name);
+                    setOpen(false);
+                    trigger.current?.focus();
                   }}
                 >
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        onClick={() => handleThemeSelect(theme.name)}
-                        variant={isActive ? 'default' : 'outline'}
-                        size="icon"
-                        className={cn(
-                          'w-9 h-9 rounded-full transition-all duration-150 transform',
-                          'hover:scale-110 shadow-md',
-                          'will-change-transform',
-                          isAnimated
-                            ? 'scale-100 opacity-100 animate-in zoom-in-50 slide-in-from-bottom-2'
-                            : 'scale-0 opacity-0',
-                          isActive &&
-                            'ring-2 ring-primary ring-offset-2 ring-offset-background'
-                        )}
-                        style={{
-                          transformOrigin: 'center',
-                          animation: isAnimated
-                            ? 'popupBounce 0.5s ease-out forwards'
-                            : undefined,
-                        }}
-                      >
-                        <IconComponent className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="left">
-                      <p className="font-medium">{theme.displayName}</p>
-                      <p className="text-xs text-foreground">
-                        {theme.description}
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
+                  <Icon size={19} />
+                </button>
               );
             })}
-
-          {/* Main Theme Button */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                onClick={toggleThemeOptions}
-                id="theme-selector-button"
-                variant="outline"
-                size="icon"
-                data-cursor={true}
-                className={cn(
-                  'w-10 h-10 rounded-full border border-border bg-background hover:border-primary',
-                  'group transition-all duration-300 transform',
-                  'shadow-xs text-foreground hover:text-white',
-                  isOpen && 'rotate-180 scale-110'
-                )}
-              >
-                <Palette
-                  data-cursor="theme-selector-button"
-                  className="w-5 h-5"
-                />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              <p>Theme Settings</p>
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        {/* Badge */}
-        <Badge
-          variant="secondary"
-          className={cn(
-            'mt-2 text-sm font-light border-0 bg-transparent text-foreground',
-            'transition-all duration-300 text-center',
-            isOpen && 'opacity-50'
-          )}
-        >
-          {currentTheme?.displayName || 'Default'}
-        </Badge>
+          </div>
+        )}
       </div>
-    </TooltipProvider>
+      <button
+        aria-label="Toggle theme mode"
+        title={mode === 'dark' ? 'Light mode' : 'Dark mode'}
+        disabled={!currentTheme}
+        className="mode"
+        onClick={() =>
+          flipTheme(() => {
+            if (currentTheme)
+              applyTheme(currentTheme, mode === 'dark' ? 'light' : 'dark');
+            toggleMode();
+          })
+        }
+      >
+        <Moon size={20} />
+        <Sun size={20} />
+      </button>
+    </>
   );
-};
-
-export default FloatingThemeSelector;
+}

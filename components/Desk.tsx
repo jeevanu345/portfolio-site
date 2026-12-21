@@ -19,7 +19,10 @@ export function LocalTime() {
   }, []);
   return (
     <div className="city">
-      <MapPin size={17} aria-hidden /> Bengaluru, India{' '}
+      <MapPin size={17} aria-hidden />{' '}
+      <a href="https://www.google.com/maps/place/Bengaluru,+Karnataka">
+        Bengaluru, India
+      </a>{' '}
       <span aria-hidden>/</span> <time>{time} IST</time>
     </div>
   );

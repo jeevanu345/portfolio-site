@@ -171,7 +171,7 @@ export function cleanupInvalidThemePreference(): void {
       }
     }
   } catch (error) {
-    console.error('Error cleaning up theme preference:', error);
-    localStorage.removeItem('theme-preference');
+    // A blocked storage API is also unavailable for cleanup.
+    return;
   }
 }

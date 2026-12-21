@@ -10,6 +10,8 @@ import {
   Code2,
 } from 'lucide-react';
 import Desk, { LocalTime, desktopURL } from '../components/Desk';
+import { ReplicaDemo, Archive } from '../components/FieldNotes';
+import Education from '../components/Education';
 import WorksSection from '../components/WorksSection';
 import EmailBox from '../components/EmailBox';
 import GitHubStats from '../components/GitHubStats';
@@ -85,6 +87,9 @@ export default function Home() {
         <Desk />
       </section>
       <WorksSection />
+      <ReplicaDemo />
+      <Archive />
+      <Education />
       <section id="about" className="spread" data-reveal>
         <div>
           <h2>About me</h2>
@@ -126,14 +131,17 @@ export default function Home() {
             <dt>Machine learning</dt>
             <dd>Pandas, NumPy, Scikit-learn, Jupyter, Matplotlib, Seaborn</dd>
           </dl>
-          <details className="practice">
-            <summary>LeetCode activity</summary>
-            <LeetcodeProfile />
-            <a className="text-link" href="https://leetcode.com/u/jeevanu345/">
-              LeetCode profile ↗
-            </a>
-          </details>
         </div>
+      </section>
+      <section className="spread practice" id="practice" data-reveal>
+        <div>
+          <h2>Coding practice</h2>
+          <p>I use LeetCode to practice algorithms and data structures.</p>
+          <a className="text-link" href="https://leetcode.com/u/jeevanu345/">
+            View LeetCode <ArrowUpRight size={17} />
+          </a>
+        </div>
+        <LeetcodeProfile />
       </section>
       <section className="spread" id="contact" data-reveal>
         <div>

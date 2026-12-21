@@ -2,6 +2,7 @@ import '../styles/globals.css';
 import '../styles/portfolio.css';
 import '../styles/studio.css';
 import type { AppProps } from 'next/app';
+import Cursor from '../components/Cursor';
 import Header from '../components/Header';
 import Context from '../context';
 import { useEffect, useState } from 'react';
@@ -41,11 +42,7 @@ function MyApp({ Component, pageProps }: AppProps) {
   return (
     <>
       <MetaTags />
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="light"
-        // disableTransitionOnChange
-      >
+      <ThemeProvider attribute="class" defaultTheme="dark">
         <Context>
           <div id="top" />
           <a className="portfolio-skip" href="#main">
@@ -57,6 +54,7 @@ function MyApp({ Component, pageProps }: AppProps) {
           </main>
           {currentLink !== 'sequoia' && <Footer />}
           <AIChatWidget />
+          <Cursor />
         </Context>
         <Toaster />
       </ThemeProvider>

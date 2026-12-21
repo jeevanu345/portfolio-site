@@ -83,7 +83,11 @@ export const useThemeManager = (): UseThemeManagerReturn => {
 
         // Check for saved preference FIRST before loading any theme
         const savedPreference = loadThemePreference();
-        const themeToLoad = savedPreference?.themeName || 'default';
+        // Earlier versions cached Default on every first visit, even
+        // without a choice. Keep explicitly chosen modes and palettes.
+        let themeToLoad = savedPreference?.themeName || 'midnight';
+        if (themeToLoad === 'default' && !localStorage.getItem('theme'))
+          themeToLoad = 'midnight';
         let targetTheme = await getThemeByName(themeToLoad);
 
         if (!targetTheme) {
@@ -267,6 +271,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
 
         setCurrentTheme(theme);
         applyTheme(theme, mode);
+        setNextTheme(mode);
         saveThemeWithCache(theme, mode);
       } else {
         // Track theme fallback
@@ -287,7 +292,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
         }
       }
     },
-    [mode]
+    [mode, setNextTheme]
   );
 
   // Toggle between light and dark mode
@@ -326,7 +331,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
   // Reset to default theme
   const resetToDefault = useCallback(async () => {
     const defaultTheme =
-      availableThemes.find(t => t.name === 'default') || availableThemes[0];
+      availableThemes.find(t => t.name === 'midnight') || availableThemes[0];
     if (defaultTheme) {
       // Track theme reset
       ReactGA.event({
