@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 export type ProjectCardProps = {
   title: string;
+  art: string;
   tagline: string;
   badges: string[];
   year: number;
@@ -20,9 +21,20 @@ export type ProjectCardProps = {
   };
 };
 
+export function ProjectArt({ art }: { art: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={'project-art ' + art}
+      style={{ backgroundImage: 'url(/images/' + art + '.png)' }}
+    />
+  );
+}
+
 export default function ProjectCard(project: ProjectCardProps) {
   return (
     <article className="project-row">
+      <ProjectArt art={project.art} />
       <div>
         <div className="project-year">
           {project.year} · {project.category}

@@ -78,3 +78,21 @@ test('public GitHub summary filters private entries and handles unavailable coun
     assert.equal(limited.code,200);assert.deepEqual(limited.body.counts,{});
   } finally {global.fetch=original;}
 });
+
+test('Sequoia redirects job history questions to public portfolio topics locally', async () => {
+  const previous = process.env.NVIDIA_API_KEY;
+  delete process.env.NVIDIA_API_KEY;
+  try {
+    for (const content of ['Where does Jeevan work?', 'Tell me about his internships', 'List his work experience', 'Who employs him?']) {
+      const res = response();
+      await handler({method:'POST', body:{messages:[{role:'user',content}]}},res);
+      assert.equal(res.code,200);
+      assert.match(res.body.choices[0].message.content,/projects, education/);
+    }
+    const project = response();
+    await handler({method:'POST',body:{messages:[{role:'user',content:'How does TapCart work?'}]}},project);
+    assert.equal(project.code,503);
+  } finally {
+    if (previous !== undefined) process.env.NVIDIA_API_KEY = previous;
+  }
+});

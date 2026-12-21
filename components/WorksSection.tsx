@@ -5,21 +5,16 @@ import projects from '../data/projects.json';
 const works = [
   {
     ...projects.find(p => p.slug === 'raftkv')!,
-    art: 'raft',
     text: 'A three-node key-value store built in Rust. Try a write and watch it replicate across the cluster.',
   },
   {
     ...projects.find(p => p.slug === 'tapcart')!,
-    art: 'cart',
     text: 'An NFC shopping system that connects each tagged item to mobile checkout and store inventory.',
   },
   {
-    title: 'Renure AI',
-    art: 'thread',
-    text: 'An embroidery editor that turns artwork into stitch plans, with previews and Tajima DST export.',
-    demo_url: 'https://renure.app',
-    slug: '',
-    github_url: '',
+    ...projects.find(p => p.slug === 'code-repair-agent')!,
+    title: 'Code Repair Agent',
+    text: 'An AI agent that learns to fix GitHub issues by testing each patch in a fresh Docker container.',
   },
 ];
 

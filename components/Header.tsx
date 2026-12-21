@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { useTheme } from 'next-themes';
-import { Menu, Moon, Sun, Terminal, X } from 'lucide-react';
+
+import { Menu, Trees, Terminal, X } from 'lucide-react';
 import { desktopURL } from './Desk';
-import AppearancePicker from './AppearancePicker';
+import FloatingThemeSelector from './FloatingThemeSelector';
+import QuickJump from './QuickJump';
 
 const links = [
   ['Projects', '/projects'],
@@ -13,7 +14,6 @@ const links = [
 ];
 
 export default function Header({ currentLink = '', loading = false }) {
-  const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -59,21 +59,23 @@ export default function Header({ currentLink = '', loading = false }) {
               <path d="M5 1h4v4H5zm23 0h4v4h-4zM9 5h4v4H9zm15 0h4v4h-4zM5 12h4V9h19v3h4v4h4v11h-4v-7h-4v7H9v-7H5v7H1V16h4zM9 27v4H4v-4zm19 0h5v4h-5z" />
               <path d="M12 15h4v5h-4zm10 0h4v5h-4z" fill="var(--background)" />
             </svg>
-            jeevan<span>.u</span>
+            <b>jeevan.u</b>
           </a>
         </Link>
-        <div className="mast-tools">
-          <AppearancePicker />
-          <button
-            aria-label="Toggle theme mode"
-            className="mode"
-            onClick={() =>
-              setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
-            }
-          >
-            <Moon size={20} />
-            <Sun size={20} />
-          </button>
+        <div
+          className="mast-tools"
+          onClick={e => {
+            if (!toggle.current?.contains(e.target as Node)) setOpen(false);
+          }}
+        >
+          <QuickJump />
+          <FloatingThemeSelector />
+          <Link href="/sequoia">
+            <a className="ask-link" onClick={() => setOpen(false)}>
+              <Trees size={17} aria-hidden />
+              Sequoia AI
+            </a>
+          </Link>
           <a className="os-button" href={desktopURL}>
             <Terminal size={17} aria-hidden />
             Arch Linux

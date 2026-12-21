@@ -38,3 +38,34 @@ test('technology or project search survives sorting and leaves source order inta
   assert.deepEqual(selectProjects(items, 'absent', 'year'), []);
   assert.equal(items[0].title, 'B');
 });
+
+test('each project has a distinct illustration at the pixel desk scale', () => {
+  const fs = require('node:fs');
+  const images = projects.map(({art}) => {
+    assert.match(art, /^[a-z]+$/);
+    const png = fs.readFileSync(require.resolve('../public/images/' + art + '.png'));
+    assert.equal(png.readUInt32BE(16),96);
+    assert.equal(png.readUInt32BE(20),76);
+    return png.toString('base64');
+  });
+  assert.equal(new Set(images).size,projects.length);
+});
+
+test('tile wave sweeps across every row from right to left, including partial tiles',()=>{
+  const {waveEdge}=require('../lib/wave');
+  for (const cols of [9, 64, 103]) {
+    const edges=new Set();
+    for(let row=0;row<50;row++){
+      assert.ok(waveEdge(0,row,cols)>=cols);
+      assert.ok(waveEdge(1,row,cols)<=0);
+      edges.add(Math.floor(waveEdge(.5,row,cols)));
+      assert.ok(waveEdge(.25,row,cols)>waveEdge(.75,row,cols));
+    }
+    assert.ok(edges.size>2);
+  }
+});
+
+test('education keeps the original dates, school boards, coursework and research',()=>{
+  const html=require('node:fs').readFileSync(require.resolve('../components/Education.tsx'),'utf8');
+  for(const item of ["Aug '22 - Jun '26","July 2026",'Relevant Coursework','Karnataka State Board','CBSE Board','Apr 2021 – Jun 2022','2019 – 2020',"Apr '25",'TapCart','View Resume']) assert.ok(html.includes(item),item);
+});

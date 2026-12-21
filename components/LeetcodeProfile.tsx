@@ -34,7 +34,8 @@ export default function LeetcodeProfile() {
           typeof data.totalSolved === 'number' &&
           data.totalEasy &&
           data.totalMedium &&
-          data.totalHard
+          data.totalHard &&
+          typeof data.ranking === 'number'
         )
           setStats(data);
       } catch {
@@ -74,7 +75,7 @@ export default function LeetcodeProfile() {
   return (
     <Card className="w-full mt-6 bg-card hover:bg-card/90 transition-colors duration-300 border-border/50">
       <CardContent className="p-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div className="flex flex-col items-stretch gap-6">
           <div className="flex flex-col">
             <div className="flex items-center gap-3 mb-2">
               <div className="h-10 w-10 bg-[#FFA116]/10 rounded-full flex items-center justify-center">
@@ -83,9 +84,9 @@ export default function LeetcodeProfile() {
               <h3 className="text-2xl font-semibold">LeetCode Profile</h3>
             </div>
             <p className="text-muted-foreground">
-              Passionate about algorithms and problem-solving
+              Problems solved by difficulty
             </p>
-            <div className="mt-4 flex items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <Badge
                 variant="outline"
                 className="flex items-center gap-1.5 py-1"
@@ -103,7 +104,7 @@ export default function LeetcodeProfile() {
             </div>
           </div>
 
-          <div className="flex-1 w-full md:max-w-md space-y-4">
+          <div className="w-full space-y-4">
             <div className="space-y-1.5">
               <div className="flex justify-between text-sm">
                 <span className="text-[#00b8a3] font-medium">Easy</span>
