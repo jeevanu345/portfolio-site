@@ -17,6 +17,7 @@ export default function MetaTags() {
       : undefined;
   const routeTitles: Record<string, string> = {
     '/projects': 'Projects',
+    '/resume': 'Resume',
     '/blogs': 'Writing',
     '/sequoia': 'Sequoia AI',
     '/404': 'Page not found',

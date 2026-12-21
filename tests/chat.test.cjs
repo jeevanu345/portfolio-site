@@ -64,3 +64,17 @@ test('project stars only request repositories from the public project catalog', 
     global.fetch = original;
   }
 });
+
+test('public GitHub summary filters private entries and handles unavailable counts', async () => {
+  const summary = require('../pages/api/github-summary.ts').default;
+  const original = global.fetch;
+  try {
+    global.fetch=async url=>({ok:true,json:async()=>url.includes('/repos?')?
+      [{name:'TapCart',stargazers_count:3,private:false},{name:'hidden',stargazers_count:42,private:true}]:{followers:4}});
+    const res=response();await summary({method:'GET'},res);
+    assert.deepEqual(res.body,{followers:4,stars:3,counts:{TapCart:3}});
+    global.fetch=async()=>({ok:false,status:403});
+    const limited=response();await summary({method:'GET'},limited);
+    assert.equal(limited.code,200);assert.deepEqual(limited.body.counts,{});
+  } finally {global.fetch=original;}
+});

@@ -29,9 +29,16 @@ export default function LeetcodeProfile() {
           'https://leetcode-api-faisalshohag.vercel.app/jeevanu345'
         );
         const data = await res.json();
-        setStats(data);
-      } catch (error) {
-        console.error('Error fetching LeetCode stats:', error);
+        if (
+          res.ok &&
+          typeof data.totalSolved === 'number' &&
+          data.totalEasy &&
+          data.totalMedium &&
+          data.totalHard
+        )
+          setStats(data);
+      } catch {
+        // Keep the direct profile link available.
       } finally {
         setLoading(false);
       }

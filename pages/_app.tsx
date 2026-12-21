@@ -1,15 +1,14 @@
 import '../styles/globals.css';
 import '../styles/portfolio.css';
+import '../styles/studio.css';
 import type { AppProps } from 'next/app';
 import Header from '../components/Header';
 import Context from '../context';
 import { useEffect, useState } from 'react';
 import Router, { useRouter } from 'next/router';
 import Footer from '../components/Footer';
-import Cursor from '../components/Cursor';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
-import FloatingButtonGroup from '../components/FloatingButtonGroup';
 import AIChatWidget from '../components/AIChatWidget';
 import MetaTags from '../components/meta/MetaTags';
 
@@ -48,15 +47,15 @@ function MyApp({ Component, pageProps }: AppProps) {
         // disableTransitionOnChange
       >
         <Context>
-          <Cursor />
+          <div id="top" />
+          <a className="portfolio-skip" href="#main">
+            Skip to content
+          </a>
           <Header loading={loading} currentLink={currentLink} />
-          <div className="w-full flex justify-center">
-            <div className=" px-4 w-full sm:w-[600px] md:w-[700px] lg:w-[800px] xl:w-[1000px] 2xl:w-[1200px]">
-              <Component {...pageProps} />
-            </div>
-          </div>
+          <main id="main" tabIndex={-1} className="site-width portfolio-main">
+            <Component {...pageProps} />
+          </main>
           {currentLink !== 'sequoia' && <Footer />}
-          <FloatingButtonGroup currentLink={currentLink} />
           <AIChatWidget />
         </Context>
         <Toaster />

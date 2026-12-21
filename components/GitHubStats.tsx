@@ -22,40 +22,18 @@ export default function GitHubStats({ username }: GitHubStatsProps) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchGitHubStats = async () => {
-      try {
-        // Fetch user data for followers
-        const userResponse = await fetch(
-          `https://api.github.com/users/${username}`
-        );
-        const userData = await userResponse.json();
-
-        // Fetch repositories to calculate total stars
-        const reposResponse = await fetch(
-          `https://api.github.com/users/${username}/repos?per_page=100`
-        );
-        const reposData = await reposResponse.json();
-
-        const totalStars = reposData.reduce(
-          (acc: number, repo: any) => acc + repo.stargazers_count,
-          0
-        );
-
-        setStats({
-          followers: userData.followers,
-          stars: totalStars,
-        });
-      } catch (error) {
-        console.error('Error fetching GitHub stats:', error);
-        // Set to null if API fails - don't show badges
-        setStats(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchGitHubStats();
-  }, [username]);
+    const controller = new AbortController();
+    fetch('/api/github-summary', { signal: controller.signal })
+      .then(response => (response.ok ? response.json() : null))
+      .then(data => {
+        if (!controller.signal.aborted) setStats(data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
 
   if (loading) {
     return (

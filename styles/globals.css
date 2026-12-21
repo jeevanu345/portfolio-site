@@ -1,5 +1,4 @@
 @import url('../fonts/Arialic/arialic.css');
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&family=Inter:wght@100;200;300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -51,14 +50,6 @@
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 200ms;
   }
-}
-
-* {
-  cursor: none;
-}
-
-button {
-  cursor: none;
 }
 
 .btnWithSlider {

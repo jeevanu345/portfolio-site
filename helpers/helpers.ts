@@ -12,28 +12,20 @@ export const unixToDate = (unix: number): string => {
 };
 
 export async function fetchProjectsStar(signal?: AbortSignal) {
-  return Promise.all(
-    projectsData.map(async project => {
-      const repoUrl = project.github_url.replace(
-        'https://github.com/',
-        'https://api.github.com/repos/'
-      );
-      try {
-        const result = await fetch(
-          `/api/fetchStars?repoUrl=${encodeURIComponent(repoUrl)}`,
-          { signal }
-        );
-        if (result.ok) {
-          const data = await result.json();
-          if (typeof data.stars === 'number')
-            return { ...project, stars: data.stars };
-        }
-      } catch {
-        // Local project data remains available when GitHub or the network fails.
-      }
-      return project;
-    })
-  );
+  try {
+    const response = await fetch('/api/github-summary', { signal });
+    if (response.ok) {
+      const { counts } = await response.json();
+      return projectsData.map(project => {
+        const name = project.github_url.split('/').pop()!;
+        const stars = counts?.[name];
+        return typeof stars === 'number' ? { ...project, stars } : project;
+      });
+    }
+  } catch {
+    // Filtering remains available offline.
+  }
+  return projectsData;
 }
 
 export const badgeImage: {

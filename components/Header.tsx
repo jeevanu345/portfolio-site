@@ -1,258 +1,111 @@
-import React, { useEffect, useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import ReactGA from 'react-ga4';
 import { useTheme } from 'next-themes';
-import { Button } from './ui/button';
-import { Menu, X, Github, Linkedin, Sun, Moon } from 'lucide-react';
+import { Menu, Moon, Sun, Terminal, X } from 'lucide-react';
+import { desktopURL } from './Desk';
+import AppearancePicker from './AppearancePicker';
 
-const Header = ({ currentLink = '', loading = false }) => {
-  const { theme, setTheme } = useTheme();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+const links = [
+  ['Projects', '/projects'],
+  ['About', '/#about'],
+  ['Resume', '/resume'],
+  ['Contact', '/#contact'],
+];
 
-  const toggleThemeMode = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-    ReactGA.event({
-      category: 'Theme',
-      action: 'Header Mode Toggle',
-      label: `${theme} to ${theme === 'dark' ? 'light' : 'dark'}`,
-      value: 1,
-    });
-  };
-
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-
-  const closeMobileMenu = () => {
-    setIsMobileMenuOpen(false);
-  };
-
-  // Close mobile menu on escape key
+export default function Header({ currentLink = '', loading = false }) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        closeMobileMenu();
-      }
-    };
-
-    if (isMobileMenuOpen) {
-      document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden'; // Prevent scroll when menu is open
+    if (!open) return;
+    function close(event: Event) {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
     }
-
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('focusin', close);
     return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('focusin', close);
     };
-  }, [isMobileMenuOpen]);
-
-  const NavLinks = ({ mobile = false, onLinkClick = () => {} }) => (
-    <>
-      <Link href="/" passHref>
-        <Button
-          variant="link"
-          onClick={onLinkClick}
-          className={`${
-            currentLink === '' ? 'text-primary' : 'text-muted-foreground'
-          } ${mobile ? 'justify-start w-full text-lg h-12' : ''}`}
-        >
-          Home
-        </Button>
-      </Link>
-      <Link href="/projects" passHref>
-        <Button
-          variant="link"
-          onClick={onLinkClick}
-          className={`${
-            currentLink === 'projects'
-              ? 'text-primary'
-              : 'text-muted-foreground'
-          } underline-offset-2 ${mobile ? 'justify-start w-full text-lg h-12' : ''}`}
-        >
-          Projects
-        </Button>
-      </Link>
-      <Link href="/resume" passHref>
-        <Button
-          variant="link"
-          onClick={onLinkClick}
-          className={`${
-            currentLink === 'resume' ? 'text-primary' : 'text-muted-foreground'
-          } ${mobile ? 'justify-start w-full text-lg h-12' : ''}`}
-        >
-          Resume
-        </Button>
-      </Link>
-      <Button
-        variant="link"
-        onClick={() => {
-          ReactGA.event({
-            category: 'Button.Click',
-            action: 'Github Link',
-          });
-          window.open('https://github.com/jeevanu345');
-          onLinkClick();
-        }}
-        className={`text-muted-foreground ${mobile ? 'justify-start w-full text-lg h-12' : ''}`}
-      >
-        {mobile && <Github className="mr-2 h-4 w-4" />}
-        Github
-      </Button>
-      <Button
-        variant="link"
-        onClick={() => {
-          ReactGA.event({
-            category: 'Button.Click',
-            action: 'Linkedin Link',
-          });
-          window.open('https://www.linkedin.com/in/jeevanu345/');
-          onLinkClick();
-        }}
-        className={`text-muted-foreground ${mobile ? 'justify-start w-full text-lg h-12' : ''}`}
-      >
-        {mobile && <Linkedin className="mr-2 h-4 w-4" />}
-        LinkedIn
-      </Button>
-    </>
-  );
+  }, [open]);
 
   return (
-    <>
-      <div
-        className={`sticky bg-background z-50 top-0 left-0 transition-none transform `}
-      >
-        <div className="flex justify-center header-nav-container">
-          <div className="w-full px-3 sm:px-6 md:px-8 lg:px-10 sm:w-[600px] md:w-[700px] lg:w-[800px] xl:w-[1000px] 2xl:w-[1200px] py-4 flex justify-between items-center relative header-nav-content">
-            {/* Logo/Brand - Responsive sizing */}
-            <Button
-              variant="link"
-              onClick={() => {
-                window.open('https://www.linkedin.com/in/jeevanu345/');
-                ReactGA.event({
-                  category: 'Button.Click',
-                  action: '@jeevanu345 linkedin',
-                });
-              }}
-              className="font-thin text-sm sm:text-base md:text-lg lg:text-xl no-underline text-center min-w-0 flex-shrink-0 text-muted-foreground"
+    <header
+      ref={header}
+      className="mast"
+      aria-busy={loading}
+      onKeyDown={e => {
+        if (open && e.key === 'Escape') {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
+    >
+      <div className="site-width mast-inner">
+        <Link href="/">
+          <a
+            className="identity"
+            onClick={() => setOpen(false)}
+            aria-label="Jeevan U home"
+          >
+            <svg
+              width="37"
+              height="32"
+              viewBox="0 0 37 32"
+              fill="currentColor"
+              aria-hidden="true"
             >
-              <span className="truncate max-w-[100px] xs:max-w-[120px] sm:max-w-[150px] md:max-w-none">
-                @jeevanu345
-              </span>
-            </Button>
-
-            {/* Mobile Controls - Mode toggle and Menu button */}
-            <div className="sm:hidden flex items-center gap-2 flex-shrink-0">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleThemeMode}
-                aria-label="Toggle theme mode"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-4 w-4" />
-                ) : (
-                  <Moon className="h-4 w-4" />
-                )}
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`${isMobileMenuOpen ? 'opacity-0 pointer-events-none' : ''}`}
-                onClick={toggleMobileMenu}
-                aria-label="Toggle mobile menu"
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
-            </div>
-
-            {/* Desktop Menu - Responsive spacing and overflow handling */}
-            <div className="hidden sm:flex items-center gap-1 md:gap-2 lg:gap-3 flex-1 justify-end min-w-0">
-              <div className="flex items-center gap-1 md:gap-2 lg:gap-3 overflow-x-auto scrollbar-hide flex-shrink min-w-0">
-                <NavLinks />
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleThemeMode}
-                className="ml-2"
-                aria-label="Toggle theme mode"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-4 w-4" />
-                ) : (
-                  <Moon className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
-          </div>
+              <path d="M5 1h4v4H5zm23 0h4v4h-4zM9 5h4v4H9zm15 0h4v4h-4zM5 12h4V9h19v3h4v4h4v11h-4v-7h-4v7H9v-7H5v7H1V16h4zM9 27v4H4v-4zm19 0h5v4h-5z" />
+              <path d="M12 15h4v5h-4zm10 0h4v5h-4z" fill="var(--background)" />
+            </svg>
+            jeevan<span>.u</span>
+          </a>
+        </Link>
+        <div className="mast-tools">
+          <AppearancePicker />
+          <button
+            aria-label="Toggle theme mode"
+            className="mode"
+            onClick={() =>
+              setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
+            }
+          >
+            <Moon size={20} />
+            <Sun size={20} />
+          </button>
+          <a className="os-button" href={desktopURL}>
+            <Terminal size={17} aria-hidden />
+            Arch Linux
+          </a>
+          <button
+            ref={toggle}
+            className="menu-toggle"
+            aria-expanded={open}
+            aria-controls="navigation"
+            aria-label="Toggle navigation"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
         </div>
-
-        <div className="w-full border-y border-border border-gray-400 h-1">
-          <div
-            className={`bg-accent w-0 h-1 ${
-              loading ? 'triggerLoader' : 'trigeerLoaderDone'
-            }`}
-          ></div>
-        </div>
+        <nav
+          id="navigation"
+          className={open ? 'expanded' : ''}
+          aria-label="Main"
+        >
+          {links.map(([title, url]) => (
+            <Link key={url} href={url}>
+              <a
+                aria-current={url === '/' + currentLink ? 'page' : undefined}
+                onClick={() => setOpen(false)}
+              >
+                {title}
+              </a>
+            </Link>
+          ))}
+        </nav>
       </div>
-
-      {/* Mobile Menu Overlay - Moved outside header */}
-      {isMobileMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 sm:hidden"
-          onClick={closeMobileMenu}
-        />
-      )}
-
-      {/* Mobile Menu Drawer - Responsive width */}
-      <div
-        className={`fixed top-0 right-0 h-screen w-72 xs:w-80 sm:w-96 max-w-[85vw] bg-background border-l border-border shadow-2xl transform transition-transform duration-300 ease-in-out z-50 sm:hidden ${
-          isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
-      >
-        <div className="p-4 sm:p-6 h-full bg-background overflow-y-auto">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-foreground">
-              Navigation
-            </h2>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={closeMobileMenu}
-              aria-label="Close mobile menu"
-            >
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
-
-          <div className="flex flex-col space-y-1">
-            <NavLinks mobile={true} onLinkClick={closeMobileMenu} />
-
-            {/* Theme Mode Toggle in Mobile Menu */}
-            <div className="border-t border-border pt-4 mt-4">
-              <Button
-                variant="ghost"
-                onClick={toggleThemeMode}
-                className="justify-start w-full text-lg h-12"
-              >
-                {theme === 'dark' ? (
-                  <>
-                    <Sun className="mr-2 h-4 w-4" />
-                    Light Mode
-                  </>
-                ) : (
-                  <>
-                    <Moon className="mr-2 h-4 w-4" />
-                    Dark Mode
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+    </header>
   );
-};
-
-export default Header;
+}

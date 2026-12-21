@@ -11,14 +11,6 @@ class MyDocument extends Document {
           <link rel="dns-prefetch" href="//www.google-analytics.com" />
           <link rel="dns-prefetch" href="//api.github.com" />
 
-          {/* Preconnect to important third-party domains */}
-          <link rel="preconnect" href="https://fonts.googleapis.com" />
-          <link
-            rel="preconnect"
-            href="https://fonts.gstatic.com"
-            crossOrigin="anonymous"
-          />
-
           {/* Critical CSS - inline small CSS if needed */}
           <style
             dangerouslySetInnerHTML={{

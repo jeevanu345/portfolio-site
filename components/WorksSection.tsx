@@ -1,55 +1,69 @@
-import { ArrowUpRight } from 'lucide-react';
-import { Button } from './ui/button';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import projects from '../data/projects.json';
 
 const works = [
   {
-    title: 'Renure AI',
-    category: 'AI-assisted embroidery digitization',
-    description:
-      'An embroidery workspace that turns artwork into stitch plans and Tajima DST files, with editable designs, stitch previews, and quality checks.',
-    href: 'https://renure.app',
+    ...projects.find(p => p.slug === 'raftkv')!,
+    art: 'raft',
+    text: 'A three-node key-value store built in Rust. Try a write and watch it replicate across the cluster.',
   },
   {
-    title: 'TapCart',
-    category: 'NFC-oriented retail prototype',
-    description:
-      'A smart retail prototype that brings product browsing, checkout, order management, and inventory together for customers and stores through an NFC-oriented shopping experience.',
-    href: 'https://github.com/jeevanu345/TapCart',
+    ...projects.find(p => p.slug === 'tapcart')!,
+    art: 'cart',
+    text: 'An NFC shopping system that connects each tagged item to mobile checkout and store inventory.',
+  },
+  {
+    title: 'Renure AI',
+    art: 'thread',
+    text: 'An embroidery editor that turns artwork into stitch plans, with previews and Tajima DST export.',
+    demo_url: 'https://renure.app',
+    slug: '',
+    github_url: '',
   },
 ];
 
 export default function WorksSection() {
   return (
-    <section aria-labelledby="works-heading" className="mt-20 sm:mt-32">
-      <h2 id="works-heading" className="mb-10 text-4xl font-medium sm:text-5xl">
-        Works
-      </h2>
-      <div className="grid gap-5 md:grid-cols-2">
+    <section id="work" aria-labelledby="works-heading">
+      <div className="work-head">
+        <h2 id="works-heading">Selected work</h2>
+        <Link href="/projects">
+          <a className="text-link">
+            All projects <ArrowRight size={18} />
+          </a>
+        </Link>
+      </div>
+      <div className="works">
         {works.map(work => (
-          <article
-            key={work.title}
-            className="flex flex-col rounded-xl border border-border bg-card p-6 text-card-foreground sm:p-8"
-          >
-            <p className="mb-3 text-sm text-primary">{work.category}</p>
-            <h3 className="text-2xl font-medium">{work.title}</h3>
-            <p className="mb-8 mt-4 leading-relaxed text-muted-foreground">
-              {work.description}
-            </p>
-            <Button
-              asChild
-              variant="outline"
-              className="mt-auto h-11 self-start sm:h-9"
+          <article key={work.title} data-reveal>
+            <a
+              className={'cover ' + work.art}
+              aria-label={'Open ' + work.title}
+              href={work.demo_url || '/projects/' + work.slug}
             >
-              <a
-                href={work.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`View the Work: ${work.title}`}
-              >
-                View the Work
-                <ArrowUpRight aria-hidden="true" />
-              </a>
-            </Button>
+              <span aria-hidden="true" />
+              <ArrowUpRight size={22} />
+            </a>
+            <h3>{work.title}</h3>
+            <p>{work.text}</p>
+            <div className="work-links">
+              {work.demo_url && (
+                <a href={work.demo_url}>
+                  Live site <ArrowUpRight size={16} />
+                </a>
+              )}
+              {work.slug && (
+                <Link href={'/projects/' + work.slug}>
+                  <a>Case study</a>
+                </Link>
+              )}
+              {work.github_url && (
+                <a href={work.github_url}>
+                  GitHub <ArrowUpRight size={16} />
+                </a>
+              )}
+            </div>
           </article>
         ))}
       </div>
