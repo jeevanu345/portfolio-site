@@ -39,6 +39,11 @@ export default function CaseStudy({ project }: { project: CaseProject }) {
         <p className="portfolio-label">{project.category}</p>
         <h1>{project.title}</h1>
         <p>{project.tagline}</p>
+        {project.demo_url && (
+          <a className="action" href={project.demo_url}>
+            Open live demo <ArrowUpRight size={17} />
+          </a>
+        )}
       </header>
       <section>
         <h2>The problem</h2>
