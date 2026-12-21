@@ -93,6 +93,15 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
 
   const [isPreviewMode, setIsPreviewMode] = useState(false);
 
+  const cancelOnLeave = React.useRef(cancelPreview);
+  cancelOnLeave.current = cancelPreview;
+  React.useEffect(
+    () => () => {
+      if (!compact) cancelOnLeave.current();
+    },
+    [compact]
+  );
+
   const handleThemeSelect = (themeName: string) => {
     // Track theme selection
     ReactGA.event({
@@ -158,22 +167,18 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
           value={currentTheme?.name || 'default'}
           onValueChange={handleThemeSelect}
         >
-          <SelectTrigger className="w-16 xs:w-20 sm:w-24 md:w-28 lg:w-32 text-xs sm:text-sm h-8 sm:h-9">
+          <SelectTrigger aria-label="Compact theme" className="w-36 max-w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent
             align="end"
             side="bottom"
             sideOffset={4}
-            className="w-32 sm:w-36 md:w-40 max-w-[90vw]"
+            className="w-44"
             collisionPadding={8}
           >
             {themeMetadata.map(theme => (
-              <SelectItem
-                key={theme.name}
-                value={theme.name}
-                className="text-xs sm:text-sm"
-              >
+              <SelectItem key={theme.name} value={theme.name}>
                 <span className="truncate">{theme.displayName}</span>
               </SelectItem>
             ))}
@@ -228,34 +233,36 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
       <CardContent className="space-y-4">
         {/* Theme Selection */}
         <div className="space-y-2">
-          <label className="text-sm font-medium">Theme</label>
+          <label htmlFor="theme-choice" className="text-sm font-medium">
+            Theme
+          </label>
           <Select
             value={currentTheme?.name || 'default'}
             onValueChange={handleThemeSelect}
           >
-            <SelectTrigger>
+            <SelectTrigger id="theme-choice">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {themes.map(theme => (
                 <SelectItem key={theme.name} value={theme.name}>
-                  <div className="flex items-center justify-between w-full">
+                  <span className="flex items-center justify-between w-full">
                     <span>{theme.displayName}</span>
                     {showPreview && (
-                      <div className="flex space-x-1 ml-2">
-                        <div
+                      <span className="flex space-x-1 ml-2">
+                        <span
                           className="w-3 h-3 rounded-full border"
                           style={{
                             backgroundColor: theme.colors[mode].primary,
                           }}
                         />
-                        <div
+                        <span
                           className="w-3 h-3 rounded-full border"
                           style={{ backgroundColor: theme.colors[mode].accent }}
                         />
-                      </div>
+                      </span>
                     )}
-                  </div>
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -344,7 +351,15 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="outline" size="sm" onClick={resetToDefault}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label="Reset to default theme"
+                  onClick={() => {
+                    setIsPreviewMode(false);
+                    void resetToDefault();
+                  }}
+                >
                   <RotateCcw className="w-4 h-4" />
                 </Button>
               </TooltipTrigger>

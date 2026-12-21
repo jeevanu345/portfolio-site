@@ -69,3 +69,11 @@ test('education keeps the original dates, school boards, coursework and research
   const html=require('node:fs').readFileSync(require.resolve('../components/Education.tsx'),'utf8');
   for(const item of ["Aug '22 - Jun '26","July 2026",'Relevant Coursework','Karnataka State Board','CBSE Board','Apr 2021 – Jun 2022','2019 – 2020',"Apr '25",'TapCart','View Resume']) assert.ok(html.includes(item),item);
 });
+
+test('project and palette controls use the site menu, including compact variants', () => {
+  const { readFileSync } = require('node:fs');
+  for (const file of ['pages/projects/index', 'components/ThemeSelectorLazy', 'components/AppearancePicker', 'components/ThemeSelector']) {
+    const view = readFileSync(require.resolve('../' + file + '.tsx'), 'utf8');
+    assert.equal(/<select\b|<option\b/.test(view), false, file);
+  }
+});
