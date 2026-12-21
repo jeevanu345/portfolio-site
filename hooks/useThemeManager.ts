@@ -1,4 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import {
+  useState,
+  useEffect,
+  useCallback,
+  createContext,
+  useContext,
+} from 'react';
 import { useTheme } from 'next-themes';
 import {
   ThemeConfig,
@@ -46,7 +52,23 @@ export interface UseThemeManagerReturn {
   loadAllThemes: () => Promise<void>;
 }
 
-export const useThemeManager = (): UseThemeManagerReturn => {
+export const ThemeManagerContext = createContext<UseThemeManagerReturn | null>(
+  null
+);
+
+export function useThemeManager() {
+  const manager = useContext(ThemeManagerContext);
+  if (!manager) throw new Error('A theme control requires ThemeProvider');
+  return manager;
+}
+
+const inactivePreview = {
+  isPreviewActive: false,
+  originalTheme: null,
+  originalMode: 'light' as const,
+};
+
+export const useThemeState = (): UseThemeManagerReturn => {
   const {
     theme: nextTheme,
     resolvedTheme,
@@ -61,11 +83,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
     isPreviewActive: boolean;
     originalTheme: ThemeConfig | null;
     originalMode: 'light' | 'dark';
-  }>({
-    isPreviewActive: false,
-    originalTheme: null,
-    originalMode: 'light',
-  });
+  }>(inactivePreview);
 
   // Get current mode from next-themes
   const mode = resolvedTheme === 'dark' ? 'dark' : 'light';
@@ -269,6 +287,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
           value: 1,
         });
 
+        setPreviewState(inactivePreview);
         setCurrentTheme(theme);
         applyTheme(theme, mode);
         setNextTheme(mode);
@@ -309,9 +328,9 @@ export const useThemeManager = (): UseThemeManagerReturn => {
     });
 
     setNextTheme(newMode);
-    // Save the current theme with the new mode
-    saveThemeWithCache(currentTheme, newMode);
-  }, [mode, currentTheme, setNextTheme]);
+    if (previewState.isPreviewActive) applyTheme(currentTheme, newMode);
+    else saveThemeWithCache(currentTheme, newMode);
+  }, [mode, currentTheme, setNextTheme, previewState.isPreviewActive]);
 
   // Apply a theme configuration directly
   const applyThemeConfig = useCallback(
@@ -341,6 +360,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
         value: 1,
       });
 
+      setPreviewState(inactivePreview);
       setCurrentTheme(defaultTheme);
       applyTheme(defaultTheme, mode);
       saveThemeWithCache(defaultTheme, mode);
@@ -371,7 +391,8 @@ export const useThemeManager = (): UseThemeManagerReturn => {
         });
       }
 
-      // Apply preview theme
+      // Show the pending selection in each control without persisting it.
+      setCurrentTheme(theme);
       applyTheme(theme, targetMode);
 
       // Set temporary mode if different
@@ -399,11 +420,7 @@ export const useThemeManager = (): UseThemeManagerReturn => {
       setNextTheme(previewState.originalMode);
 
       // Clear preview state
-      setPreviewState({
-        isPreviewActive: false,
-        originalTheme: null,
-        originalMode: 'light',
-      });
+      setPreviewState(inactivePreview);
     }
   }, [previewState, setNextTheme]);
 

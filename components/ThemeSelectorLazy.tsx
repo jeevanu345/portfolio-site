@@ -1,3 +1,10 @@
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
 import React, { useState, useEffect } from 'react';
 import { getThemeMetadata, getThemeByName } from '../themes';
 import { useThemeManager } from '../hooks/useThemeManager';
@@ -72,25 +79,22 @@ const ThemeSelectorLazy: React.FC<ThemeSelectorLazyProps> = ({
 
   if (compact) {
     return (
-      <div className="relative">
-        <select
-          value={currentTheme?.name || 'default'}
-          onChange={e => handleThemeSelect(e.target.value)}
-          disabled={isLoading || isLoadingTheme}
-          className="px-3 py-2 bg-background border border-border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-        >
+      <Select
+        value={currentTheme?.name || 'midnight'}
+        onValueChange={handleThemeSelect}
+        disabled={isLoading || isLoadingTheme}
+      >
+        <SelectTrigger aria-label="Color palette">
+          <SelectValue placeholder="Choose theme" />
+        </SelectTrigger>
+        <SelectContent>
           {themeMetadata.map(theme => (
-            <option key={theme.name} value={theme.name}>
+            <SelectItem key={theme.name} value={theme.name}>
               {theme.displayName}
-            </option>
+            </SelectItem>
           ))}
-        </select>
-        {(isLoading || isLoadingTheme) && (
-          <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
-            <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
-          </div>
-        )}
-      </div>
+        </SelectContent>
+      </Select>
     );
   }
 

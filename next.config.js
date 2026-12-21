@@ -7,7 +7,8 @@ const nextConfig = {
   reactStrictMode: true,
   
   // Performance optimizations
-  swcMinify: true,
+  // Next 12 SWC moves Floating UI’s observer callback outside its block scope.
+  swcMinify: false,
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },
