@@ -1061,3 +1061,7 @@ button:active,
     transform: none !important;
   }
 }
+/* Anchor navigation must clear the sticky masthead at every breakpoint. */
+.portfolio-main #work {
+  scroll-margin-top: 7rem;
+}
