@@ -93,7 +93,7 @@ test('the cursor replaces the arrow with a centered ring and dot on fine pointer
   const fs = require('node:fs');
   const cursor = fs.readFileSync(require.resolve('../components/Cursor.tsx'), 'utf8');
   const styles = fs.readFileSync(require.resolve('../styles/studio.css'), 'utf8');
-  assert.doesNotMatch(cursor, /pointermove|getBoundingClientRect/);
+  assert.doesNotMatch(cursor, /pointermove|requestAnimationFrame/);
   assert.match(cursor, /<circle cx="14" cy="14" r="13.5"/);
   assert.match(cursor, /<circle cx="14" cy="14" r="2.5"/);
   assert.match(cursor, /14 14, auto/);
@@ -130,4 +130,59 @@ test('pixel sky has moving birds, changing wing poses and independent starlight'
 test('downscaling the animated sky preserves the thin wings and star rays', () => {
   const css = require('node:fs').readFileSync(require.resolve('../styles/studio.css'), 'utf8');
   assert.match(css, /\.crt canvas\s*\{[^}]*image-rendering: auto/);
+});
+
+test('the ring snaps around compact controls while the browser keeps the dot', () => {
+  const fs = require('node:fs');
+  const cursor = fs.readFileSync(require.resolve('../components/Cursor.tsx'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../styles/studio.css'), 'utf8');
+  assert.match(cursor, /pointerover/);
+  assert.match(cursor, /pointerout/);
+  assert.match(css, /cursor: var\(--dot-pointer/);
+  assert.match(css, /\[data-snap\]::before/);
+});
+
+test('lake ripples move, preserve foreground silhouettes and concentrate sunlight below the sun', () => {
+  const { animateLake } = require('../lib/pixel-sky');
+  const width = 448, height = 96;
+  const lake = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < lake.length; i += 4) {
+    lake.set([170 + (i / 4) % 17, 93, 98, 255], i);
+  }
+  for (const pixel of [390, 35 * width + 305, 74 * width + 285]) {
+    lake.set([19, 21, 47, 255], 4 * pixel);
+  }
+  const windowPixel = 4 * (8 * width + 390);
+  lake.set([255, 149, 108, 255], windowPixel);
+  const render = t => {
+    const pixels = new Uint8ClampedArray(lake.length);
+    animateLake(lake, pixels, t);
+    return pixels;
+  };
+  const first = render(0), later = render(0.7);
+  assert.deepEqual(first, render(0));
+  for (const pixel of [390, 35 * width + 305, 74 * width + 285]) {
+    assert.equal(later[4 * pixel + 3], 0);
+  }
+  assert.equal(later[windowPixel + 3], 0);
+  let glitter = 0, waves = 0;
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < 60; y++) {
+      const i = 4 * (x + y * width);
+      if (later[i] !== first[i] && x < 140) waves++;
+      if (later[i + 1] > 145 && later[i + 1] !== first[i + 1]) {
+        assert.ok(Math.abs(x - 299) < 85);
+        glitter++;
+      }
+    }
+  }
+  assert.ok(waves > 100 && glitter > 20);
+});
+
+test('the RaftKV listing describes the product and live console without a case study', () => {
+  const project = projects.find(p => p.slug === 'raftkv');
+  assert.match(project.tagline, /distributed key-value store/i);
+  assert.match(project.tagline, /web console/i);
+  assert.ok(project.badges.includes('Rust') && project.badges.includes('React'));
+  assert.equal(project.caseStudy, undefined);
 });

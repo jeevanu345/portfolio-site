@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MapPin } from 'lucide-react';
-import { drawSky } from '../lib/pixel-sky';
+import { createLake, drawSky } from '../lib/pixel-sky';
 
 export const desktopURL = 'https://portfolio-site-arch-linux-style.vercel.app/';
 
@@ -29,7 +29,7 @@ export function LocalTime() {
   );
 }
 
-function Sky() {
+function Sunset() {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const element = canvas.current;
@@ -41,12 +41,21 @@ function Sky() {
     let frame = 0;
     let last = 0;
     let seconds = 0;
+    let lake: ReturnType<typeof createLake> = null;
+    const image = new Image();
+    image.onload = () => {
+      lake = createLake(image);
+      if (motion.matches) lake?.(ctx, seconds);
+    };
+    image.src = '/images/dusk.png';
+
     const tick = (time: number) => {
       if (time - last >= 1000 / 30 - 1) {
         // Discard long gaps when a background tab resumes.
         seconds += Math.min(time - last, 100) / 1000;
         last = time;
         drawSky(ctx, seconds);
+        lake?.(ctx, seconds);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -56,6 +65,7 @@ function Sky() {
         last = performance.now();
         frame = requestAnimationFrame(tick);
       } else if (!motion.matches) {
+        ctx.clearRect(0, 0, element.width, element.height);
         seconds = 0;
         drawSky(ctx, seconds);
       }
@@ -68,12 +78,13 @@ function Sky() {
     observer.observe(element);
     motion.addEventListener('change', sync);
     return () => {
+      image.onload = null;
       observer.disconnect();
       motion.removeEventListener('change', sync);
       cancelAnimationFrame(frame);
     };
   }, []);
-  return <canvas ref={canvas} width={448} height={180} />;
+  return <canvas ref={canvas} width={448} height={360} />;
 }
 
 export default function Desk() {
@@ -110,7 +121,7 @@ export default function Desk() {
     >
       <span className="computer" aria-hidden="true">
         <span className="crt">
-          <Sky />
+          <Sunset />
           <i />
         </span>
         <span className="steam" />

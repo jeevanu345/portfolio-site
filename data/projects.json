@@ -2,9 +2,9 @@
   {
     "art": "raft",
     "title": "RaftKV",
-    "tagline": "A distributed systems project in Rust.",
+    "tagline": "A distributed key-value store built in Rust. Explore stored data and track cluster health in a live web console.",
     "year": 2026,
-    "badges": ["Rust"],
+    "badges": ["Rust", "React", "Prometheus", "Docker"],
     "github_url": "https://github.com/jeevanu345/raftkv",
     "demo_url": "https://raftkv.app",
     "stars": 0,
