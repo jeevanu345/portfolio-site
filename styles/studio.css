@@ -272,6 +272,100 @@ html:not(.dark) .mode svg:last-child,
   image-rendering: pixelated;
   transition: transform 260ms var(--portfolio-ease);
 }
+@media (min-width: 821px) {
+  .intro {
+    /* Keep the tilt inside the viewport without narrowing the text column. */
+    margin-inline: -4.5vw;
+    padding-inline: 4.5vw;
+    overflow: clip;
+  }
+  .desk {
+    width: 115%;
+    justify-self: center;
+  }
+  .intro-copy {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* Five 112 × 64 layers, starting at pixel (64, 0) on the 224 × 170 desk. */
+.sleeping-cat {
+  position: absolute;
+  top: 0;
+  left: calc(100% * 64 / 224);
+  width: 50%;
+  height: calc(100% * 64 / 170);
+  pointer-events: none;
+}
+.sleeping-cat span {
+  position: absolute;
+  inset: 0;
+  background: url(/images/sleeping-cat.png) 0 0 / 100% 500% no-repeat;
+}
+.cat-back {
+  transform-origin: 38% 48.4375%;
+}
+.sleeping-cat .cat-rest {
+  background-position-y: 25%;
+}
+/* Each tail joint inherits the motion of the one above it. */
+.sleeping-cat .cat-tail {
+  background-position-y: 50%;
+  transform-origin: 80% 51%;
+}
+.sleeping-cat .cat-curl {
+  background-position-y: 75%;
+  transform-origin: 80% 85%;
+}
+.sleeping-cat .cat-tip {
+  background-position-y: 100%;
+  transform-origin: 88% 91%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cat-back {
+    animation: breathe 8.6s ease-in-out infinite;
+  }
+  .cat-tail {
+    animation: tail-sway 11.6s ease-in-out infinite;
+  }
+  .cat-curl {
+    animation: tail-curl 11.6s ease-in-out 140ms infinite;
+  }
+  .cat-tip {
+    animation: tail-flick 11.6s ease-in-out 260ms infinite;
+  }
+}
+
+/* Two slow breaths. The chest settles against the monitor between them. */
+@keyframes breathe {
+  0%, 46%, 51%, 98%, 100% { transform: scale(1); }
+  19% { transform: scale(1.012, 1.085); }
+  71% { transform: scale(1.008, 1.07); }
+}
+@keyframes tail-sway {
+  0%, 43%, 59%, 95%, 100% { transform: rotate(0); }
+  17% { transform: rotate(-3.5deg); }
+  32% { transform: rotate(1.5deg); }
+  73% { transform: rotate(2.5deg); }
+  84% { transform: rotate(-1.5deg); }
+}
+@keyframes tail-curl {
+  0%, 44%, 61%, 96%, 100% { transform: rotate(0); }
+  17% { transform: rotate(-5deg); }
+  32% { transform: rotate(2deg); }
+  73% { transform: rotate(4deg); }
+  84% { transform: rotate(-2deg); }
+}
+@keyframes tail-flick {
+  0%, 44%, 62%, 95%, 100% { transform: rotate(0); }
+  16% { transform: rotate(-8deg); }
+  30% { transform: rotate(4deg); }
+  73% { transform: rotate(6deg); }
+  78% { transform: rotate(-7deg); }
+  83% { transform: rotate(2deg); }
+}
 .crt {
   position: absolute;
   left: 28.3%;

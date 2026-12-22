@@ -120,6 +120,15 @@ export default function Desk() {
       aria-label="Open my interactive Arch Linux desktop"
     >
       <span className="computer" aria-hidden="true">
+        <span className="sleeping-cat">
+          <span className="cat-back" />
+          <span className="cat-rest" />
+          <span className="cat-tail">
+            <span className="cat-curl">
+              <span className="cat-tip" />
+            </span>
+          </span>
+        </span>
         <span className="crt">
           <Sunset />
           <i />
