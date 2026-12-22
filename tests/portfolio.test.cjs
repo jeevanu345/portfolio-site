@@ -88,3 +88,46 @@ test('the sitemap advertises only published case studies', () => {
   const advertised = Array.from(sitemap.matchAll(/\/projects\/([^<]+)</g), match => match[1]);
   assert.deepEqual(advertised.sort(), projects.filter(p => p.caseStudy).map(p => p.slug).sort());
 });
+
+test('the cursor replaces the arrow with a centered ring and dot on fine pointers', () => {
+  const fs = require('node:fs');
+  const cursor = fs.readFileSync(require.resolve('../components/Cursor.tsx'), 'utf8');
+  const styles = fs.readFileSync(require.resolve('../styles/studio.css'), 'utf8');
+  assert.doesNotMatch(cursor, /pointermove|getBoundingClientRect/);
+  assert.match(cursor, /<circle cx="14" cy="14" r="13.5"/);
+  assert.match(cursor, /<circle cx="14" cy="14" r="2.5"/);
+  assert.match(cursor, /14 14, auto/);
+  assert.match(styles, /\(pointer: fine\).*\(forced-colors: none\)/);
+});
+
+test('pixel sky has moving birds, changing wing poses and independent starlight', () => {
+  const { drawSky } = require('../lib/pixel-sky');
+  function frame(t) {
+    const birds = [], stars = [];
+    drawSky({
+      fillRect(x, y, w, h) {
+        assert.ok([x, y, w, h].every(Number.isInteger));
+        (this.fillStyle === '#13152f' ? birds : stars).push([x, y, w, h, this.globalAlpha]);
+      },
+      clearRect() {},
+    }, t);
+    return { birds, stars };
+  }
+  const first = frame(0), next = frame(0.15), later = frame(2);
+  assert.deepEqual(first, frame(0));
+  assert.ok(first.birds.length && first.stars.length);
+  assert.notDeepEqual(first.stars, later.stars);
+  const heights = frame => frame.birds.map(([,y]) => y - frame.birds[0][1]);
+  assert.notDeepEqual(heights(first), heights(next));
+  assert.ok(later.birds[0][0] > first.birds[0][0] + 20);
+  for (let t = 0; t < 32; t += 0.25) {
+    const { birds } = frame(t);
+    assert.ok(birds.length);
+    assert.ok(birds.every(([,y]) => y > 55 && y < 180));
+  }
+});
+
+test('downscaling the animated sky preserves the thin wings and star rays', () => {
+  const css = require('node:fs').readFileSync(require.resolve('../styles/studio.css'), 'utf8');
+  assert.match(css, /\.crt canvas\s*\{[^}]*image-rendering: auto/);
+});
