@@ -494,8 +494,7 @@ html:not(.dark) .mode svg:last-child,
   animation: twinkle 1.8s steps(2) infinite;
 }
 .work-head,
-.project-row,
-.colophon {
+.project-row {
   justify-content: space-between;
 }
 .work-head {
@@ -604,12 +603,79 @@ html:not(.dark) .mode svg:last-child,
   font-weight: 600;
   margin-top: 12px;
 }
+.spread.contact {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 3vw, 40px);
+  width: 100%;
+  margin-bottom: clamp(56px, 6vw, 84px);
+}
+.contact p {
+  margin: 0;
+}
+.contact .text-link {
+  color: var(--foreground);
+  vertical-align: bottom;
+}
+@media (max-width: 740px) {
+  .contact .text-link {
+    display: flex;
+    width: fit-content;
+    margin-top: 8px;
+  }
+}
+.contact .text-link:hover {
+  color: var(--primary);
+}
+.contact label {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.contact :is(input, textarea, button) {
+  font-size: 16px;
+  min-height: 46px;
+}
+.contact textarea {
+  resize: vertical;
+  min-height: 144px;
+  padding-block: 12px;
+}
+.contact :is(input, textarea):focus-visible {
+  border-color: var(--primary);
+}
 .colophon {
   border-top: 1px solid var(--border);
-  padding: 32px 0 88px;
+  padding: 28px 0 56px;
+  flex-direction: column;
   gap: 18px;
-  flex-wrap: wrap;
   font-size: 15px;
+}
+.colophon nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 4vw, 54px);
+}
+.colophon nav a {
+  min-height: 44px;
+}
+.colophon p {
+  color: var(--muted-foreground);
+}
+.colophon p a {
+  color: var(--foreground);
+}
+@media (max-width: 480px) {
+  .colophon nav {
+    flex-direction: column;
+    gap: 0;
+  }
+  .contact :is(input, textarea) {
+    padding-inline: 10px;
+  }
+  .contact :is(input, textarea)::placeholder {
+    letter-spacing: -0.015em;
+    font-size: clamp(12px, 3.55vw, 16px);
+  }
 }
 .cv,
 .catalog,

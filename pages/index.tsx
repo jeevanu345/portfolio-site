@@ -136,13 +136,20 @@ export default function Home() {
         </div>
         <LeetcodeProfile />
       </section>
-      <section className="spread" id="contact" data-reveal>
+      <section
+        className="spread contact"
+        id="contact"
+        aria-labelledby="contact-heading"
+        data-reveal
+      >
         <div>
-          <h2>Get in touch</h2>
-          <p>Have a project in mind or a question about my work?</p>
-          <a className="text-link" href="mailto:jeevanu345@gmail.com">
-            jeevanu345@gmail.com <ArrowUpRight size={18} />
-          </a>
+          <h2 id="contact-heading">Get in touch</h2>
+          <p>
+            Have a project in mind or a question about my work?{' '}
+            <a className="text-link" href="mailto:jeevanu345@gmail.com">
+              jeevanu345@gmail.com <ArrowUpRight size={18} aria-hidden />
+            </a>
+          </p>
         </div>
         <EmailBox />
       </section>

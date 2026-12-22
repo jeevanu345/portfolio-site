@@ -119,21 +119,22 @@ export default function EmailBox() {
   }
 
   return (
-    <form className="grid grid-cols-1 gap-y-4" onSubmit={sendEmail}>
-      <div className="grid w-full items-center gap-1.5">
+    <form className="grid w-full grid-cols-1 gap-y-5" onSubmit={sendEmail}>
+      <div className="grid w-full min-w-0 gap-2">
         <Label htmlFor="contact-form-sender-name">Email Address</Label>
         <Input
           id="contact-form-sender-name"
           type="email"
           name="email"
+          autoComplete="email"
           maxLength={254}
           ref={senderNameRef}
           data-cursor-focusable="true"
           placeholder="you@example.com"
           required
-        ></Input>
+        />
       </div>
-      <div className="grid w-full items-center gap-1.5">
+      <div className="grid w-full min-w-0 gap-2">
         <Label htmlFor="contact-form-social-id">Social Media (Optional)</Label>
         <Input
           id="contact-form-social-id"
@@ -143,9 +144,9 @@ export default function EmailBox() {
           ref={socialIdRef}
           data-cursor-focusable="true"
           placeholder="@yourhandle or linkedin.com/in/yourprofile"
-        ></Input>
+        />
       </div>
-      <div className="grid w-full items-center gap-1.5">
+      <div className="grid w-full min-w-0 gap-2">
         <Label htmlFor="contact-form">Message</Label>
         <Textarea
           id="contact-form"
@@ -156,9 +157,9 @@ export default function EmailBox() {
           maxLength={5000}
           placeholder="Hey Jeevan, This is an awesome website!"
           required
-        ></Textarea>
+        />
       </div>
-      <Button disabled={loading} type="submit">
+      <Button className="w-full" disabled={loading} type="submit">
         {loading ? 'Sending…' : 'Send me an email!'}
       </Button>
       {status && <p role={status.error ? 'alert' : 'status'}>{status.text}</p>}

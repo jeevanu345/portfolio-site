@@ -206,3 +206,21 @@ test('desktop illustration grows by 15 percent without scaling the mobile layout
   assert.match(css, /@media \(min-width: 821px\)\s*\{[^@]*?\.desk\s*\{[^}]*width: 115%/);
   assert.match(css, /\.desk\s*\{\s*width: min\(100%, 575px\)/);
 });
+
+test('contact has a full-width single column and the requested placeholders', () => {
+  const fs = require('node:fs');
+  const css = fs.readFileSync(require.resolve('../styles/studio.css'), 'utf8');
+  const form = fs.readFileSync(require.resolve('../components/EmailBox.tsx'), 'utf8');
+  assert.match(css, /\.spread\.contact\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  for (const text of ['Email Address', 'you@example.com', 'Social Media (Optional)',
+    '@yourhandle or linkedin.com/in/yourprofile', 'Message',
+    'Hey Jeevan, This is an awesome website!', 'Send me an email!']) {
+    assert.ok(form.includes(text), text);
+  }
+});
+
+test('footer credits Jeevan U with a heart and retains the utility links', () => {
+  const footer = require('node:fs').readFileSync(require.resolve('../components/Footer.tsx'), 'utf8');
+  assert.match(footer, /Made with[\s\S]*❤️[\s\S]*by[\s\S]*>Jeevan U<\/a>/);
+  for (const text of ['Source in VS Code', 'Ask Sequoia', 'Back to top']) assert.ok(footer.includes(text));
+});
