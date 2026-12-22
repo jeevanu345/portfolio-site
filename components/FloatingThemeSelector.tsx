@@ -78,7 +78,7 @@ export default function FloatingThemeSelector({
       window.removeEventListener('scroll', close);
     };
   }, [open]);
-  const current = currentTheme?.displayName || 'Midnight';
+  const current = currentTheme?.displayName || 'Default';
   return (
     <>
       <div className={'palette-wheel ' + className} ref={fan}>
