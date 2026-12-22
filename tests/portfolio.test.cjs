@@ -231,11 +231,13 @@ test('fresh visits and reset always use Default regardless of saved palette', ()
   assert.match(source, /getThemeByName\('default'\)/);
 });
 
-test('small flip tiles clear the screen fully and never reverse', () => {
-  const { waveEdge, waveGrid } = require('../lib/wave');
+test('original tile size and a slower sweep clear the screen fully without reversing', () => {
+  const { waveEdge, waveGrid, duration } = require('../lib/wave');
+  assert.equal(duration, 1350);
   for (const [w,h] of [[375,812],[1280,800],[1920,1080],[3840,2160]]) {
     const {size, cols, rows, radius} = waveGrid(w,h);
-    assert.ok(size < Math.max(19, Math.ceil(Math.max(w,h)/54)));
+    assert.equal(size, Math.max(19, Math.ceil(Math.max(w,h)/54)));
+    assert.equal(radius, 3);
     assert.ok(size >= 10 && cols * size >= w && rows * size >= h);
     for (let row = 0; row < rows; row++) {
       let x = waveEdge(0,row,cols);

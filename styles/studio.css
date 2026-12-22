@@ -1500,7 +1500,7 @@ html.flipping::view-transition-group(*) {
 html.flipping::view-transition-old(root),
 html.flipping::view-transition-new(root),
 html.flipping::view-transition-new(flip-wave) {
-  animation: hold-wave 1.5s linear;
+  animation: hold-wave 2s linear;
   mix-blend-mode: normal;
 }
 html.flipping::view-transition-old(root) {
