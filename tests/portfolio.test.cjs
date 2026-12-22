@@ -186,3 +186,23 @@ test('the RaftKV listing describes the product and live console without a case s
   assert.ok(project.badges.includes('Rust') && project.badges.includes('React'));
   assert.equal(project.caseStudy, undefined);
 });
+
+test('sleeping cat keeps a still face, a breathing back and three connected tail joints', () => {
+  const fs = require('node:fs');
+  const desk = fs.readFileSync(require.resolve('../components/Desk.tsx'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../styles/studio.css'), 'utf8');
+  for (const part of ['back', 'rest', 'tail', 'curl', 'tip']) {
+    assert.ok(desk.includes('className="cat-' + part + '"'));
+  }
+  const sprites = fs.readFileSync(require.resolve('../public/images/sleeping-cat.png'));
+  assert.equal(sprites.readUInt32BE(16), 112);
+  assert.equal(sprites.readUInt32BE(20), 5 * 64);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.cat-back/);
+  assert.doesNotMatch(css, /\.cat-rest\s*\{[^}]*animation:/);
+});
+
+test('desktop illustration grows by 15 percent without scaling the mobile layout', () => {
+  const css = require('node:fs').readFileSync(require.resolve('../styles/studio.css'), 'utf8');
+  assert.match(css, /@media \(min-width: 821px\)\s*\{[^@]*?\.desk\s*\{[^}]*width: 115%/);
+  assert.match(css, /\.desk\s*\{\s*width: min\(100%, 575px\)/);
+});
