@@ -22,7 +22,7 @@
 3. AI-Based Music Recommendation System: Developed a Python-based GUI app that recommends songs using ChatGPT with Spotify and YouTube Music API integrations. Tech: Python, Tkinter, OpenAI API, Spotify API, YouTube Music API.
 4. TapCart. NFC retail platform with item reservation, mobile checkout, inventory and returns. React, TypeScript, Express and PostgreSQL.
 5. COVID-19 Genome Mutation Visualization Tool: Built a visualization tool to compare genome sequences of COVID-19 variants. Tech: Python, Biopython, ChimeraX, Matplotlib.
-6. RaftKV (https://raftkv.app): A Raft-replicated key-value store, written in Rust, with a Redis-compatible wire protocol and gRPC transport.
+6. RaftKV (https://raftkv.app): A distributed systems project in Rust.
 7. swe-rl-agent: Code-Repair Agent with Execution-Grounded RL on SWE-Bench.
 
 ## About Me

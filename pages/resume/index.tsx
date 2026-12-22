@@ -25,13 +25,17 @@ export default function Resume() {
       <p>Class XII · Karnataka State Board, 2022 / Class X · CBSE, 2020</p>
       <h2>Selected projects</h2>
       {projects
-        .filter(p => p.caseStudy)
+        .filter(p => p.slug)
         .map(p => (
           <section key={p.slug}>
             <h3>
-              <Link href={'/projects/' + p.slug}>
-                <a>{p.title}</a>
-              </Link>
+              {p.caseStudy ? (
+                <Link href={'/projects/' + p.slug}>
+                  <a>{p.title}</a>
+                </Link>
+              ) : (
+                p.title
+              )}
             </h3>
             <p>{p.tagline}</p>
             <a href={p.github_url}>Repository ↗</a>{' '}

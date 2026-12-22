@@ -5,7 +5,7 @@ const projects = require('../data/projects.json');
 test('selected work has stable case-study URLs and real repository links', () => {
   const featured = projects.filter(project => project.caseStudy);
   assert.deepEqual(featured.map(project => project.slug), [
-    'raftkv', 'code-repair-agent', 'tapcart',
+    'code-repair-agent', 'tapcart',
   ]);
   for (const project of featured) {
     assert.match(project.github_url, /^https:\/\/github\.com\/jeevanu345\//);
@@ -13,7 +13,7 @@ test('selected work has stable case-study URLs and real repository links', () =>
     assert.ok(project.caseStudy.architecture.length);
     assert.ok(project.caseStudy.evidence);
   }
-  assert.equal(featured[2].github_url, 'https://github.com/jeevanu345/TapCart');
+  assert.equal(featured[1].github_url, 'https://github.com/jeevanu345/TapCart');
   assert.ok(!projects.some(project => /aislewing/i.test(project.title)));
 });
 
@@ -21,8 +21,13 @@ test('featured projects match their public products and résumé context', () =>
   const resume = require('node:fs').readFileSync(require.resolve('../data/resume.txt'), 'utf8');
   const raft = projects.find(p => p.slug === 'raftkv');
   const cart = projects.find(p => p.slug === 'tapcart');
+  assert.equal(raft.title, 'RaftKV');
+  assert.equal(raft.github_url, 'https://github.com/jeevanu345/raftkv');
+  assert.equal(raft.caseStudy, undefined);
+  assert.doesNotMatch(raft.tagline, /write|node|replica|consensus|server/i);
   assert.equal(raft.demo_url, 'https://raftkv.app');
   assert.match(resume, /https:\/\/raftkv\.app/);
+  assert.doesNotMatch(resume, /RaftKV.*(?:replica|protocol|consensus)/i);
   assert.match(resume, /TapCart/);
   assert.doesNotMatch(resume, /aislewing/i);
   assert.ok(cart.badges.includes('PostgreSQL') && cart.badges.includes('React'));
@@ -76,4 +81,10 @@ test('project and palette controls use the site menu, including compact variants
     const view = readFileSync(require.resolve('../' + file + '.tsx'), 'utf8');
     assert.equal(/<select\b|<option\b/.test(view), false, file);
   }
+});
+
+test('the sitemap advertises only published case studies', () => {
+  const sitemap = require('node:fs').readFileSync(require.resolve('../public/sitemap.xml'), 'utf8');
+  const advertised = Array.from(sitemap.matchAll(/\/projects\/([^<]+)</g), match => match[1]);
+  assert.deepEqual(advertised.sort(), projects.filter(p => p.caseStudy).map(p => p.slug).sort());
 });

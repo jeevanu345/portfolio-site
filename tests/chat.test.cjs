@@ -96,3 +96,13 @@ test('Sequoia redirects job history questions to public portfolio topics locally
     if (previous !== undefined) process.env.NVIDIA_API_KEY = previous;
   }
 });
+
+test('RaftKV questions return project links without a technical walkthrough', async () => {
+  const res = response();
+  await handler({method:'POST', body:{messages:[{role:'user',content:'How does RaftKV work?'}]}}, res);
+  assert.equal(res.code, 200);
+  const reply = res.body.choices[0].message.content;
+  assert.ok(reply.includes('https://raftkv.app'));
+  assert.ok(reply.includes('https://github.com/jeevanu345/raftkv'));
+  assert.doesNotMatch(reply, /write|node|replica|consensus|server/i);
+});
