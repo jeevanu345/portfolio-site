@@ -11,13 +11,10 @@ import {
   getAvailableThemes,
   getThemeByName,
   getThemeMetadata,
-  getAvailableThemeNames,
   cleanupInvalidThemePreference,
 } from '../themes';
 import {
   applyTheme,
-  saveThemePreference,
-  loadThemePreference,
   saveThemeWithCache,
 } from '../lib/theme-utils';
 import ReactGA from 'react-ga4';
@@ -99,27 +96,8 @@ export const useThemeState = (): UseThemeManagerReturn => {
         // Clean up any invalid theme preferences first
         cleanupInvalidThemePreference();
 
-        // Check for saved preference FIRST before loading any theme
-        const savedPreference = loadThemePreference();
-        // Earlier versions cached Default on every first visit, even
-        // without a choice. Keep explicitly chosen modes and palettes.
-        let themeToLoad = savedPreference?.themeName || 'midnight';
-        if (themeToLoad === 'default' && !localStorage.getItem('theme'))
-          themeToLoad = 'midnight';
-        let targetTheme = await getThemeByName(themeToLoad);
-
-        if (!targetTheme) {
-          // If saved theme doesn't exist, fall back to default
-          targetTheme = await getThemeByName('default');
-
-          if (!targetTheme) {
-            // If default doesn't exist, try to get any available theme
-            const themeNames = getAvailableThemeNames();
-            if (themeNames.length > 0) {
-              targetTheme = await getThemeByName(themeNames[0]);
-            }
-          }
-        }
+        // A palette choice lasts until reload. Light/dark mode is independent.
+        const targetTheme = await getThemeByName('default');
 
         if (!targetTheme) {
           throw new Error('No themes available');
@@ -248,23 +226,7 @@ export const useThemeState = (): UseThemeManagerReturn => {
       !previewState.isPreviewActive &&
       currentTheme
     ) {
-      // When mode changes, ensure we're applying the correct saved theme
-      const savedPreference = loadThemePreference();
-      if (savedPreference && savedPreference.themeName !== currentTheme.name) {
-        // Theme mismatch - reload the correct theme
-        getThemeByName(savedPreference.themeName).then(correctTheme => {
-          if (correctTheme) {
-            setCurrentTheme(correctTheme);
-            applyTheme(correctTheme, mode);
-            return;
-          }
-          // Apply current theme with new mode if no correct theme found
-          applyTheme(currentTheme, mode);
-        });
-      } else {
-        // Apply current theme with new mode
-        applyTheme(currentTheme, mode);
-      }
+      applyTheme(currentTheme, mode);
     }
   }, [
     mode,
@@ -349,8 +311,7 @@ export const useThemeState = (): UseThemeManagerReturn => {
 
   // Reset to default theme
   const resetToDefault = useCallback(async () => {
-    const defaultTheme =
-      availableThemes.find(t => t.name === 'midnight') || availableThemes[0];
+    const defaultTheme = await getThemeByName('default');
     if (defaultTheme) {
       // Track theme reset
       ReactGA.event({
@@ -365,7 +326,7 @@ export const useThemeState = (): UseThemeManagerReturn => {
       applyTheme(defaultTheme, mode);
       saveThemeWithCache(defaultTheme, mode);
     }
-  }, [mode, availableThemes, currentTheme]);
+  }, [mode, currentTheme]);
 
   // Preview a theme temporarily
   const previewTheme = useCallback(

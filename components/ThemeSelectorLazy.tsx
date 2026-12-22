@@ -80,7 +80,7 @@ const ThemeSelectorLazy: React.FC<ThemeSelectorLazyProps> = ({
   if (compact) {
     return (
       <Select
-        value={currentTheme?.name || 'midnight'}
+        value={currentTheme?.name || 'default'}
         onValueChange={handleThemeSelect}
         disabled={isLoading || isLoadingTheme}
       >

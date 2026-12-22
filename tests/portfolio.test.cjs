@@ -224,3 +224,9 @@ test('footer credits Jeevan U with a heart and retains the utility links', () =>
   assert.match(footer, /Made with[\s\S]*❤️[\s\S]*by[\s\S]*>Jeevan U<\/a>/);
   for (const text of ['Source in VS Code', 'Ask Sequoia', 'Back to top']) assert.ok(footer.includes(text));
 });
+
+test('fresh visits and reset always use Default regardless of saved palette', () => {
+  const source = require('node:fs').readFileSync('hooks/useThemeManager.ts', 'utf8');
+  assert.doesNotMatch(source, /midnight|loadThemePreference/);
+  assert.match(source, /getThemeByName\('default'\)/);
+});
