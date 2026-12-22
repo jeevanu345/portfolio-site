@@ -230,3 +230,22 @@ test('fresh visits and reset always use Default regardless of saved palette', ()
   assert.doesNotMatch(source, /midnight|loadThemePreference/);
   assert.match(source, /getThemeByName\('default'\)/);
 });
+
+test('small flip tiles clear the screen fully and never reverse', () => {
+  const { waveEdge, waveGrid } = require('../lib/wave');
+  for (const [w,h] of [[375,812],[1280,800],[1920,1080],[3840,2160]]) {
+    const {size, cols, rows, radius} = waveGrid(w,h);
+    assert.ok(size < Math.max(19, Math.ceil(Math.max(w,h)/54)));
+    assert.ok(size >= 10 && cols * size >= w && rows * size >= h);
+    for (let row = 0; row < rows; row++) {
+      let x = waveEdge(0,row,cols);
+      assert.ok(x >= cols + radius);
+      for (let frame = 1; frame <= 100; frame++) {
+        const next = waveEdge(frame/100,row,cols);
+        assert.ok(next < x);
+        x = next;
+      }
+      assert.ok(x <= -radius);
+    }
+  }
+});
