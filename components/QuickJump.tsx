@@ -6,7 +6,6 @@ import projects from '../data/projects.json';
 const links = [
   ['Home', '/'],
   ['Selected work', '/#work'],
-  ['RaftKV walkthrough', '/#raft'],
   ['More projects', '/#archive'],
   ['About & toolkit', '/#about'],
   ['Education', '/#education'],
@@ -18,7 +17,7 @@ const links = [
   ['VS Code', desktopURL + '?app=vscode&repo=regular'],
   ...projects.map(p => [
     p.title,
-    p.slug ? '/projects/' + p.slug : p.github_url,
+    p.caseStudy && p.slug ? '/projects/' + p.slug : p.demo_url || p.github_url,
   ]),
 ];
 

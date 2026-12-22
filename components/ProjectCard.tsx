@@ -33,7 +33,7 @@ export function ProjectArt({ art }: { art: string }) {
 
 export default function ProjectCard(project: ProjectCardProps) {
   return (
-    <article className="project-row">
+    <article id={project.slug} className="project-row">
       <ProjectArt art={project.art} />
       <div>
         <div className="project-year">
@@ -54,7 +54,7 @@ export default function ProjectCard(project: ProjectCardProps) {
             Live demo <ArrowUpRight size={16} />
           </a>
         )}
-        {project.slug && (
+        {project.caseStudy && project.slug && (
           <Link href={'/projects/' + project.slug}>
             <a>Case study</a>
           </Link>

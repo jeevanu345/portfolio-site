@@ -5,6 +5,11 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 
 const nextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return [
+      { source: '/projects/raftkv', destination: '/projects#raftkv', permanent: false },
+    ];
+  },
   
   // Performance optimizations
   // Next 12 SWC moves Floating UI’s observer callback outside its block scope.

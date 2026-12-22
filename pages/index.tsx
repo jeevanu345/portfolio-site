@@ -10,7 +10,7 @@ import {
   Code2,
 } from 'lucide-react';
 import Desk, { LocalTime, desktopURL } from '../components/Desk';
-import { ReplicaDemo, Archive } from '../components/FieldNotes';
+import { Archive } from '../components/FieldNotes';
 import Education from '../components/Education';
 import WorksSection from '../components/WorksSection';
 import EmailBox from '../components/EmailBox';
@@ -59,13 +59,7 @@ export default function Home() {
             </span>
           </h1>
           <h2>Software engineer</h2>
-          <p>
-            I build distributed systems, AI tools, and web apps. With{' '}
-            <a className="intro-project" href="https://raftkv.app">
-              RaftKV
-            </a>
-            , you can watch three servers agree on each write.
-          </p>
+          <p>I build distributed systems, AI tools, and web apps.</p>
           <div className="actions">
             <a className="action" href="#work">
               View my work <ArrowDown size={18} />
@@ -87,7 +81,6 @@ export default function Home() {
         <Desk />
       </section>
       <WorksSection />
-      <ReplicaDemo />
       <Archive />
       <Education />
       <section id="about" className="spread" data-reveal>
