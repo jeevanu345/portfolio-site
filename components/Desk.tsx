@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MapPin } from 'lucide-react';
+import { drawSky } from '../lib/pixel-sky';
 
 export const desktopURL = 'https://portfolio-site-arch-linux-style.vercel.app/';
 
@@ -26,6 +27,53 @@ export function LocalTime() {
       <span aria-hidden>/</span> <time>{time} IST</time>
     </div>
   );
+}
+
+function Sky() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const element = canvas.current;
+    const ctx = element?.getContext('2d');
+    if (!element || !ctx) return;
+
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let visible = false;
+    let frame = 0;
+    let last = 0;
+    let seconds = 0;
+    const tick = (time: number) => {
+      if (time - last >= 1000 / 30 - 1) {
+        // Discard long gaps when a background tab resumes.
+        seconds += Math.min(time - last, 100) / 1000;
+        last = time;
+        drawSky(ctx, seconds);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      if (visible && motion.matches) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      } else if (!motion.matches) {
+        seconds = 0;
+        drawSky(ctx, seconds);
+      }
+    };
+    drawSky(ctx, seconds);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(element);
+    motion.addEventListener('change', sync);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', sync);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return <canvas ref={canvas} width={448} height={180} />;
 }
 
 export default function Desk() {
@@ -62,6 +110,7 @@ export default function Desk() {
     >
       <span className="computer" aria-hidden="true">
         <span className="crt">
+          <Sky />
           <i />
         </span>
         <span className="steam" />
