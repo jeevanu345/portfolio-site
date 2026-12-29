@@ -79,7 +79,7 @@ export default function Resume() {
         Machine learning: Scikit-learn, PyTorch, Hugging Face Transformers,
         PEFT, TRL, OpenCV and scikit-image.
       </p>
-      <p>Kannada, English and Hindi</p>
+      <p>English, Kannada and Hindi</p>
     </article>
   );
 }

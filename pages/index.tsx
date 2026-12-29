@@ -143,7 +143,7 @@ export default function Home() {
           </p>
           <p>
             Outside of software, I sing, play guitar and follow football. I
-            speak Kannada, English and Hindi.
+            speak English, Kannada and Hindi.
           </p>
           <div className="actions">
             <Link href="/resume">

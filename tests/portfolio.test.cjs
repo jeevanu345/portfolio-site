@@ -477,3 +477,10 @@ test('About me names concrete work', () => {
   for (const fact of ['September 2026', 'RaftKV', 'code-repair agent', 'HardRoute']) assert.ok(about.includes(fact), fact);
   assert.doesNotMatch(about, /projects range from/);
 });
+
+test('spoken languages are listed as English, Kannada, Hindi everywhere', () => {
+  const read = file => require('node:fs').readFileSync(require.resolve('../' + file), 'utf8').replace(/\s+/g, ' ');
+  assert.match(read('pages/index.tsx'), /I speak English, Kannada and Hindi\./);
+  assert.match(read('pages/resume/index.tsx'), /English, Kannada and Hindi/);
+  assert.match(read('data/resume.txt'), /English \(Fluent\), Kannada \(Native\), Hindi \(Fluent\)/);
+});
