@@ -70,7 +70,20 @@ export function retryAfter(ip: string, now = Date.now()) {
     windows.set(ip, { until: now + 60000, count: 1 });
     return 0;
   }
-  return ++entry.count > 12 ? Math.ceil((entry.until - now) / 1000) : 0;
+  return ++entry.count > 20 ? Math.ceil((entry.until - now) / 1000) : 0;
+}
+
+const timeQuestion =
+  /^(?:(?:what(?:['’]?s| is)?|tell me|show me) )?(?:the )?(?:current )?time(?: is it)?(?: (?:right )?now)?(?: in (?:bengaluru|bangalore|india))?[?.! ]*$/i;
+
+export function timeAnswer(question: string, now = new Date()) {
+  if (!timeQuestion.test(question)) return null;
+  const time = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(now);
+  return `It’s ${time} IST in Bengaluru, where Jeevan is based.`;
 }
 
 // Return only authored facts during an outage. Never echo unverified history.

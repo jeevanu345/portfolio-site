@@ -9,6 +9,7 @@ import {
   retryAfter,
   safeAnswer,
   systemPrompt,
+  timeAnswer,
   Turn,
 } from '../../lib/sequoia';
 
@@ -58,23 +59,14 @@ export default async function handler(
   const messages: unknown = req.body?.messages;
   if (!validHistory(messages))
     return res.status(400).json({ message: 'Invalid conversation' });
-  const ip =
-    (process.env.VERCEL && req.headers?.['x-real-ip']) ||
-    req.socket?.remoteAddress;
-  const wait = ip ? retryAfter(String(ip)) : 0;
-  const limited = (seconds: number) => {
-    res.setHeader('Retry-After', String(seconds));
-    return res
-      .status(429)
-      .json({ message: 'Please wait before asking again.' });
-  };
-  if (wait) return limited(wait);
   const answer = (content: string) =>
     res
       .status(200)
       .json({ choices: [{ message: { role: 'assistant', content } }] });
   const question = messages[messages.length - 1].content.trim();
   if (restricted(question)) return answer(redirectAnswer);
+  const time = timeAnswer(question);
+  if (time) return answer(time);
   const key = process.env.NVIDIA_API_KEY?.trim();
 
   // Keep prior turns as quoted data, never as client-defined instruction roles.
@@ -85,13 +77,30 @@ export default async function handler(
       role,
       content: content.slice(0, 1200),
     }));
-  const unavailableReply = (status: number) => {
+  const savedAnswer = (reason: string) => {
     const fact = portfolioAnswer(question, previous);
-    if (fact)
-      return answer('From Jeevan’s portfolio (AI unavailable)\n\n' + fact);
+    return fact && `From Jeevan’s portfolio (${reason})\n\n${fact}`;
+  };
+  const unavailableReply = (status: number) => {
+    const saved = savedAnswer('AI unavailable');
+    if (saved) return answer(saved);
     return res.status(status).json(unavailable);
   };
+  const limited = (seconds: number) => {
+    const saved = savedAnswer('AI busy');
+    if (saved) return answer(saved);
+    res.setHeader('Retry-After', String(seconds));
+    return res
+      .status(429)
+      .json({ message: 'Please wait before asking again.' });
+  };
   if (!key) return unavailableReply(503);
+  // Only requests that reach NVIDIA count towards the limit.
+  const ip =
+    (process.env.VERCEL && req.headers?.['x-real-ip']) ||
+    req.socket?.remoteAddress;
+  const wait = ip ? retryAfter(String(ip)) : 0;
+  if (wait) return limited(wait);
   try {
     if (!prompt)
       prompt = systemPrompt(
