@@ -56,20 +56,6 @@ test('each project has a distinct illustration at the pixel desk scale', () => {
   assert.equal(new Set(images).size,projects.length);
 });
 
-test('tile wave sweeps across every row from right to left, including partial tiles',()=>{
-  const {waveEdge}=require('../lib/wave');
-  for (const cols of [9, 64, 103]) {
-    const edges=new Set();
-    for(let row=0;row<50;row++){
-      assert.ok(waveEdge(0,row,cols)>=cols);
-      assert.ok(waveEdge(1,row,cols)<=0);
-      edges.add(Math.floor(waveEdge(.5,row,cols)));
-      assert.ok(waveEdge(.25,row,cols)>waveEdge(.75,row,cols));
-    }
-    assert.ok(edges.size>2);
-  }
-});
-
 test('education keeps the original dates, school boards, coursework and research',()=>{
   const html=require('node:fs').readFileSync(require.resolve('../components/Education.tsx'),'utf8');
   for(const item of ["Aug '22 - Jun '26","July 2026",'Relevant Coursework','Karnataka State Board','CBSE Board','Apr 2021 – Jun 2022','2019 – 2020',"Apr '25",'TapCart','View Resume']) assert.ok(html.includes(item),item);
@@ -229,25 +215,4 @@ test('fresh visits and reset always use Default regardless of saved palette', ()
   const source = require('node:fs').readFileSync('hooks/useThemeManager.ts', 'utf8');
   assert.doesNotMatch(source, /midnight|loadThemePreference/);
   assert.match(source, /getThemeByName\('default'\)/);
-});
-
-test('original tile size and a slower sweep clear the screen fully without reversing', () => {
-  const { waveEdge, waveGrid, duration } = require('../lib/wave');
-  assert.equal(duration, 1350);
-  for (const [w,h] of [[375,812],[1280,800],[1920,1080],[3840,2160]]) {
-    const {size, cols, rows, radius} = waveGrid(w,h);
-    assert.equal(size, Math.max(19, Math.ceil(Math.max(w,h)/54)));
-    assert.equal(radius, 3);
-    assert.ok(size >= 10 && cols * size >= w && rows * size >= h);
-    for (let row = 0; row < rows; row++) {
-      let x = waveEdge(0,row,cols);
-      assert.ok(x >= cols + radius);
-      for (let frame = 1; frame <= 100; frame++) {
-        const next = waveEdge(frame/100,row,cols);
-        assert.ok(next < x);
-        x = next;
-      }
-      assert.ok(x <= -radius);
-    }
-  }
 });

@@ -134,20 +134,23 @@ export default function FloatingThemeSelector({
         )}
       </div>
       <button
-        aria-label="Toggle theme mode"
+        type="button"
+        aria-label={
+          mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+        }
         title={mode === 'dark' ? 'Light mode' : 'Dark mode'}
         disabled={!currentTheme}
         className="mode"
-        onClick={() =>
-          flipTheme(() => {
+        onClick={event =>
+          flipTheme(event.currentTarget, () => {
             if (currentTheme)
               applyTheme(currentTheme, mode === 'dark' ? 'light' : 'dark');
             toggleMode();
           })
         }
       >
-        <Moon size={20} />
-        <Sun size={20} />
+        <Moon size={20} aria-hidden="true" />
+        <Sun size={20} aria-hidden="true" />
       </button>
     </>
   );
