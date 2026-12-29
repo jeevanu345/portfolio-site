@@ -8,33 +8,6 @@ const MAGNETS = '.os-button, .portfolio-chat-widget > button, .colophon nav a';
 const useBeforePaint =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-// Adds data-seen to [data-motion] elements as they scroll into view, including
-// ones that appear later (fetched stats, filtered projects, new pages).
-function revealOnScroll() {
-  if (!('IntersectionObserver' in window) || !matchMedia(FULL).matches) return;
-  const watched = new WeakSet<Element>();
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.setAttribute('data-seen', '');
-      observer.unobserve(entry.target);
-    }
-  });
-  const scan = () =>
-    document.querySelectorAll('[data-motion]').forEach(element => {
-      if (watched.has(element)) return;
-      watched.add(element);
-      observer.observe(element);
-    });
-  scan();
-  const additions = new MutationObserver(scan);
-  additions.observe(document.body, { childList: true, subtree: true });
-  return () => {
-    observer.disconnect();
-    additions.disconnect();
-  };
-}
-
 // Card tilt and magnetic buttons.
 function followPointer() {
   const full = matchMedia(FULL);
@@ -91,7 +64,6 @@ export default function Motion() {
   const { pathname } = useRouter();
   const shown = useRef(pathname);
 
-  useEffect(revealOnScroll, []);
   useEffect(followPointer, []);
 
   // A short fade and lift when you move to another page, never on first load.

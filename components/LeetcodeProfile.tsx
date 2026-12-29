@@ -5,7 +5,6 @@ import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { ExternalLink, Trophy, Code2, Target } from 'lucide-react';
 import ReactGA from 'react-ga4';
-import CountUp from './CountUp';
 
 interface LeetcodeStats {
   totalSolved: number;
@@ -74,10 +73,7 @@ export default function LeetcodeProfile() {
   const hardPercent = Math.round((stats.hardSolved / stats.totalHard) * 100);
 
   return (
-    <Card
-      data-motion="meters"
-      className="w-full mt-6 bg-card hover:bg-card/90 transition-colors duration-300 border-border/50"
-    >
+    <Card className="w-full mt-6 bg-card hover:bg-card/90 transition-colors duration-300 border-border/50">
       <CardContent className="p-6">
         <div className="flex flex-col items-stretch gap-6">
           <div className="flex flex-col">
@@ -96,18 +92,14 @@ export default function LeetcodeProfile() {
                 className="flex items-center gap-1.5 py-1"
               >
                 <Trophy className="h-3.5 w-3.5 text-yellow-500" />
-                <span>
-                  Rank: <CountUp value={stats.ranking} />
-                </span>
+                <span>Rank: {stats.ranking.toLocaleString()}</span>
               </Badge>
               <Badge
                 variant="outline"
                 className="flex items-center gap-1.5 py-1"
               >
                 <Target className="h-3.5 w-3.5 text-primary" />
-                <span>
-                  Total Solved: <CountUp value={stats.totalSolved} />
-                </span>
+                <span>Total Solved: {stats.totalSolved.toLocaleString()}</span>
               </Badge>
             </div>
           </div>
@@ -117,7 +109,7 @@ export default function LeetcodeProfile() {
               <div className="flex justify-between text-sm">
                 <span className="text-[#00b8a3] font-medium">Easy</span>
                 <span className="text-muted-foreground">
-                  <CountUp value={stats.easySolved} /> / {stats.totalEasy}
+                  {stats.easySolved.toLocaleString()} / {stats.totalEasy}
                 </span>
               </div>
               <div className="w-full bg-[#00b8a3]/20 h-2 rounded-full overflow-hidden">
@@ -132,7 +124,7 @@ export default function LeetcodeProfile() {
               <div className="flex justify-between text-sm">
                 <span className="text-[#ffc01e] font-medium">Medium</span>
                 <span className="text-muted-foreground">
-                  <CountUp value={stats.mediumSolved} /> / {stats.totalMedium}
+                  {stats.mediumSolved.toLocaleString()} / {stats.totalMedium}
                 </span>
               </div>
               <div className="w-full bg-[#ffc01e]/20 h-2 rounded-full overflow-hidden">
@@ -147,7 +139,7 @@ export default function LeetcodeProfile() {
               <div className="flex justify-between text-sm">
                 <span className="text-[#ff375f] font-medium">Hard</span>
                 <span className="text-muted-foreground">
-                  <CountUp value={stats.hardSolved} /> / {stats.totalHard}
+                  {stats.hardSolved.toLocaleString()} / {stats.totalHard}
                 </span>
               </div>
               <div className="w-full bg-[#ff375f]/20 h-2 rounded-full overflow-hidden">

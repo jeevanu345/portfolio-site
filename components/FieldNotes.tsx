@@ -37,7 +37,6 @@ export function Archive() {
         .map(project => (
           <a
             className="archive-item"
-            data-reveal
             key={project.github_url}
             href={project.github_url}
           >

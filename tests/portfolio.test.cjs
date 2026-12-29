@@ -379,7 +379,7 @@ test('new motion never runs for people who ask for less, or in print', () => {
 
 test('new keyframes only move properties that stay smooth', () => {
   const frames = blocks(motionSheet(), '@keyframes').found;
-  assert.ok(frames.length >= 10, 'expected a real set of animations, found ' + frames.length);
+  assert.ok(frames.length >= 6, 'expected a real set of animations, found ' + frames.length);
   const allowed = new Set(['transform', 'translate', 'rotate', 'scale', 'opacity', 'clip-path', 'background-position']);
   for (const block of frames) {
     for (const [, property] of block.matchAll(/(?:[{;]\s*)([a-z-]+)\s*:/g)) assert.ok(allowed.has(property), property + ' in ' + block.slice(0, 40));
@@ -461,4 +461,19 @@ test('the HardRoute paper is listed without figures', () => {
   // The chatbot drops everything between Projects and About Me.
   const profile = read('data/resume.txt');
   assert.ok(profile.indexOf('## Research') !== -1 && profile.indexOf('## Research') < profile.indexOf('## Projects'));
+});
+
+test('nothing already on screen fades or jumps back in while scrolling', () => {
+  const read = file => require('node:fs').readFileSync(require.resolve('../' + file), 'utf8');
+  const code = ['pages/index.tsx', 'components/Motion.tsx', 'components/LeetcodeProfile.tsx'].map(read).join('');
+  assert.doesNotMatch(code, /data-seen|'arrive'|CountUp/);
+  for (const sheet of ['styles/motion.css', 'styles/studio.css'])
+    assert.doesNotMatch(read(sheet), /\[data-seen\]|\.arrive\b/, sheet);
+});
+
+test('About me names concrete work', () => {
+  const home = require('node:fs').readFileSync(require.resolve('../pages/index.tsx'), 'utf8').replace(/\s+/g, ' ');
+  const about = home.slice(home.indexOf('id="about"'), home.indexOf('My toolkit'));
+  for (const fact of ['September 2026', 'RaftKV', 'code-repair agent', 'HardRoute']) assert.ok(about.includes(fact), fact);
+  assert.doesNotMatch(about, /projects range from/);
 });

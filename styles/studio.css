@@ -902,17 +902,10 @@ html:not(.dark) .mode .lucide-sun {
   }
 }
 .desk,
-.arrive,
 .project-row,
 .portfolio-case,
 .cv {
   animation: rise 640ms var(--portfolio-ease) backwards;
-}
-.works article:nth-child(2) {
-  animation-delay: 60ms;
-}
-.works article:nth-child(3) {
-  animation-delay: 120ms;
 }
 .desk {
   animation-delay: 120ms;
@@ -1240,15 +1233,6 @@ button:active,
   display: inline-block;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .arrive .cover img {
-    animation: unpack 700ms var(--portfolio-ease) backwards;
-  }
-  .works article:nth-child(2) .cover img {
-    animation-delay: 85ms;
-  }
-  .works article:nth-child(3) .cover img {
-    animation-delay: 160ms;
-  }
   .portfolio-flow li {
     animation: rise 400ms var(--portfolio-ease) backwards;
   }
@@ -1257,12 +1241,6 @@ button:active,
   }
   .portfolio-flow li:nth-child(3) {
     animation-delay: 130ms;
-  }
-}
-@keyframes unpack {
-  from {
-    opacity: 0.2;
-    transform: translateY(20%) rotate(-9deg) scale(0.92);
   }
 }
 @media (prefers-reduced-motion: reduce) {

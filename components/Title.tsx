@@ -38,7 +38,6 @@ export default function Title({ text, as = 'h2', className, ...rest }: Props) {
       ...rest,
       className: className ? 'title ' + className : 'title',
       'aria-label': text,
-      'data-motion': 'title',
     },
     <Letters text={text} />
   );

@@ -31,7 +31,7 @@ export default function WorksSection() {
       </div>
       <div className="works">
         {works.map(work => (
-          <article key={work.title} data-reveal>
+          <article key={work.title}>
             <a
               className="cover"
               aria-label={'Open ' + work.title}

@@ -79,23 +79,7 @@
       rise 640ms var(--portfolio-ease) 120ms backwards,
       m-float 6s ease-in-out 1s infinite;
   }
-  /* Headings assemble letter by letter */
-  .title[data-seen] .letter {
-    animation: m-letter-in 640ms var(--portfolio-ease) backwards;
-    animation-delay: calc(var(--i) * 30ms);
-  }
-
-  /* Selected work: cards swing up, tilt to the pointer and catch the light */
-  .works article.arrive {
-    animation: m-card-in 900ms var(--portfolio-ease) backwards;
-    transform-origin: 50% 100%;
-  }
-  .works article.arrive:nth-child(2) {
-    animation-delay: 130ms;
-  }
-  .works article.arrive:nth-child(3) {
-    animation-delay: 260ms;
-  }
+  /* Selected work: cards tilt to the pointer and catch the light */
   .works .cover,
   .project-shot {
     transition: transform 160ms ease-out;
@@ -131,10 +115,6 @@
     position: relative;
     isolation: isolate;
   }
-  .archive-item.arrive {
-    animation: m-flip-down 760ms var(--portfolio-ease) backwards;
-    transform-origin: 50% 0;
-  }
   .archive-item::after {
     content: '';
     position: absolute;
@@ -155,41 +135,7 @@
     transform: scaleX(1);
   }
 
-  /* Education */
-  #education.arrive [data-orientation='horizontal'] {
-    animation: m-draw 1100ms var(--portfolio-ease) 200ms backwards;
-    transform-origin: left;
-  }
-  #education [data-motion='split'][data-seen] > :first-child {
-    animation: m-from-left 800ms var(--portfolio-ease) backwards;
-  }
-  #education [data-motion='split'][data-seen] > :last-child {
-    animation: m-fade-up 800ms var(--portfolio-ease) 140ms backwards;
-  }
-
   /* About me and toolkit */
-  [data-motion='stagger'][data-seen] > * {
-    animation: m-fade-up 620ms var(--portfolio-ease) backwards;
-  }
-  [data-motion][data-seen] > :nth-child(2) {
-    animation-delay: 60ms;
-  }
-  [data-motion][data-seen] > :nth-child(3) {
-    animation-delay: 120ms;
-  }
-  [data-motion][data-seen] > :nth-child(4) {
-    animation-delay: 180ms;
-  }
-  [data-motion][data-seen] > :nth-child(5) {
-    animation-delay: 240ms;
-  }
-  [data-motion][data-seen] > :nth-child(n + 6) {
-    animation-delay: 300ms;
-  }
-  [data-motion='stagger'][data-seen] .interests li {
-    animation: m-chip-in 640ms var(--portfolio-ease) backwards;
-    animation-delay: calc(350ms + var(--i) * 60ms);
-  }
   .interests li,
   .tool {
     transition:
@@ -197,19 +143,6 @@
       rotate 200ms var(--portfolio-ease),
       color 160ms ease,
       border-color 160ms ease;
-  }
-  [data-motion='toolkit'][data-seen] dt {
-    animation: m-from-left 600ms var(--portfolio-ease) backwards;
-  }
-  [data-motion='toolkit'][data-seen] .tool {
-    animation: m-pop-up 520ms var(--portfolio-ease) backwards;
-    animation-delay: calc(120ms + var(--i) * 45ms);
-  }
-
-  /* LeetCode bars fill up */
-  [data-motion='meters'][data-seen] .meter {
-    animation: m-draw 1500ms var(--portfolio-ease) backwards;
-    transform-origin: left;
   }
 
   /* Contact form */
@@ -312,12 +245,6 @@
       transform: translateY(-28px);
     }
   }
-  @keyframes m-letter-in {
-    from {
-      opacity: 0;
-      transform: translateY(0.9em) rotate(14deg) scale(0.85);
-    }
-  }
   @keyframes m-shimmer {
     0% {
       background-position: 100% 0;
@@ -330,47 +257,6 @@
   @keyframes m-float {
     50% {
       translate: 0 -14px;
-    }
-  }
-  @keyframes m-card-in {
-    from {
-      opacity: 0;
-      transform: perspective(1100px) rotateX(34deg) translateY(90px) scale(0.9);
-    }
-  }
-  @keyframes m-flip-down {
-    from {
-      opacity: 0;
-      transform: perspective(900px) rotateX(-60deg) translateY(28px);
-    }
-  }
-  @keyframes m-draw {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  @keyframes m-from-left {
-    from {
-      opacity: 0;
-      transform: translateX(-60px) skewX(7deg);
-    }
-  }
-  @keyframes m-fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(28px);
-    }
-  }
-  @keyframes m-chip-in {
-    from {
-      opacity: 0;
-      transform: translateY(24px) rotate(-9deg) scale(0.6);
-    }
-  }
-  @keyframes m-pop-up {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.6);
     }
   }
   @keyframes m-wiggle {

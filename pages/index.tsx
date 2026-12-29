@@ -58,22 +58,6 @@ export default function Home() {
   useEffect(() => {
     if (tracking)
       ReactGA.send({ hitType: 'pageview', page: '/', title: 'Home' });
-    if (
-      !('IntersectionObserver' in window) ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return;
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('arrive');
-        observer.unobserve(entry.target);
-      }
-    });
-    document
-      .querySelectorAll('[data-reveal]')
-      .forEach(section => observer.observe(section));
-    return () => observer.disconnect();
   }, []);
 
   return (
@@ -117,8 +101,8 @@ export default function Home() {
       <WorksSection />
       <Archive />
       <Education />
-      <section id="about" className="spread" data-reveal>
-        <div data-motion="stagger">
+      <section id="about" className="spread">
+        <div>
           <Title text="About me" />
           <p className="about-name">Jeevan U</p>
           <p className="about-focus">
@@ -150,8 +134,12 @@ export default function Home() {
           </ul>
           <p>
             I studied Information Science and Engineering at B.M.S. College of
-            Engineering in Bengaluru. My projects range from an NFC checkout
-            system to an AI agent that tests its own code changes.
+            Engineering in Bengaluru and graduated in September 2026. I built
+            RaftKV, a replicated key-value store in Rust, and trained a
+            code-repair agent by scoring its patches against each project’s real
+            tests. My research paper, HardRoute, proposes a Mixture-of-Experts
+            router that chooses experts according to the device’s battery,
+            temperature and clock speed.
           </p>
           <p>
             Outside of software, I sing, play guitar and follow football. I
@@ -174,7 +162,7 @@ export default function Home() {
         </div>
         <div className="toolkit-column">
           <Title text="My toolkit" />
-          <dl className="toolkit" data-motion="toolkit">
+          <dl className="toolkit">
             <dt>Languages</dt>
             <dd>
               <Tools list="Rust, Python, C++, C, Java, JavaScript, TypeScript" />
@@ -198,8 +186,8 @@ export default function Home() {
           </dl>
         </div>
       </section>
-      <section className="spread practice" id="practice" data-reveal>
-        <div data-motion="stagger">
+      <section className="spread practice" id="practice">
+        <div>
           <Title text="Coding practice" />
           <p>I use LeetCode to practice algorithms and data structures.</p>
           <a className="text-link" href="https://leetcode.com/u/jeevanu345/">
@@ -212,9 +200,8 @@ export default function Home() {
         className="spread contact"
         id="contact"
         aria-labelledby="contact-heading"
-        data-reveal
       >
-        <div data-motion="stagger">
+        <div>
           <Title id="contact-heading" text="Get in touch" />
           <p>
             Have a project in mind or a question about my work?{' '}

@@ -9,7 +9,6 @@ export default function Education() {
   return (
     <section
       id="education"
-      data-reveal
       className="mt-20 sm:mt-32 mx-auto w-full sm:w-[600px] md:w-[700px] lg:w-[800px] xl:w-[1000px] 2xl:w-[1200px] max-w-full px-4"
     >
       <div className="flex flex-wrap justify-between gap-3 mb-6 items-center">
@@ -20,10 +19,7 @@ export default function Education() {
       </div>
       <Separator className="my-4" />
 
-      <div
-        data-motion="split"
-        className="flex justify-between flex-col lg:flex-row"
-      >
+      <div className="flex justify-between flex-col lg:flex-row">
         <div className="text-4xl xl:text-5xl mb-6 lg:mb-0 flex items-center justify-center Arialic_Hollow text-muted-foreground font-light">
           Aug '22 - Sep '26
         </div>
@@ -60,10 +56,7 @@ export default function Education() {
       <Separator className="my-4" />
 
       {/* 12th & 10th Grade */}
-      <div
-        data-motion="split"
-        className="flex justify-between flex-col lg:flex-row"
-      >
+      <div className="flex justify-between flex-col lg:flex-row">
         <div className="text-4xl xl:text-5xl mb-6 lg:mb-0 flex items-center justify-center Arialic_Hollow text-muted-foreground font-light">
           School
         </div>
@@ -87,10 +80,7 @@ export default function Education() {
       <Separator className="my-4" />
 
       {/* Research Papers */}
-      <div
-        data-motion="split"
-        className="flex justify-between flex-col lg:flex-row"
-      >
+      <div className="flex justify-between flex-col lg:flex-row">
         <div className="text-4xl xl:text-5xl mb-6 lg:mb-0 flex items-center justify-center Arialic_Hollow text-muted-foreground font-light">
           Upcoming
         </div>
@@ -116,10 +106,7 @@ export default function Education() {
       </div>
       <Separator className="my-4" />
 
-      <div
-        data-motion="split"
-        className="flex justify-between flex-col lg:flex-row"
-      >
+      <div className="flex justify-between flex-col lg:flex-row">
         <div className="text-4xl xl:text-5xl mb-6 lg:mb-0 flex items-center justify-center Arialic_Hollow text-muted-foreground font-light">
           Apr '25
         </div>
