@@ -5,6 +5,7 @@ import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { ExternalLink, Trophy, Code2, Target } from 'lucide-react';
 import ReactGA from 'react-ga4';
+import CountUp from './CountUp';
 
 interface LeetcodeStats {
   totalSolved: number;
@@ -73,7 +74,10 @@ export default function LeetcodeProfile() {
   const hardPercent = Math.round((stats.hardSolved / stats.totalHard) * 100);
 
   return (
-    <Card className="w-full mt-6 bg-card hover:bg-card/90 transition-colors duration-300 border-border/50">
+    <Card
+      data-motion="meters"
+      className="w-full mt-6 bg-card hover:bg-card/90 transition-colors duration-300 border-border/50"
+    >
       <CardContent className="p-6">
         <div className="flex flex-col items-stretch gap-6">
           <div className="flex flex-col">
@@ -92,14 +96,18 @@ export default function LeetcodeProfile() {
                 className="flex items-center gap-1.5 py-1"
               >
                 <Trophy className="h-3.5 w-3.5 text-yellow-500" />
-                <span>Rank: {stats.ranking.toLocaleString()}</span>
+                <span>
+                  Rank: <CountUp value={stats.ranking} />
+                </span>
               </Badge>
               <Badge
                 variant="outline"
                 className="flex items-center gap-1.5 py-1"
               >
                 <Target className="h-3.5 w-3.5 text-primary" />
-                <span>Total Solved: {stats.totalSolved}</span>
+                <span>
+                  Total Solved: <CountUp value={stats.totalSolved} />
+                </span>
               </Badge>
             </div>
           </div>
@@ -109,12 +117,12 @@ export default function LeetcodeProfile() {
               <div className="flex justify-between text-sm">
                 <span className="text-[#00b8a3] font-medium">Easy</span>
                 <span className="text-muted-foreground">
-                  {stats.easySolved} / {stats.totalEasy}
+                  <CountUp value={stats.easySolved} /> / {stats.totalEasy}
                 </span>
               </div>
               <div className="w-full bg-[#00b8a3]/20 h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-[#00b8a3] h-full rounded-full transition-all duration-1000 ease-out"
+                  className="bg-[#00b8a3] h-full rounded-full meter"
                   style={{ width: `${Math.max(easyPercent, 1)}%` }}
                 />
               </div>
@@ -124,12 +132,12 @@ export default function LeetcodeProfile() {
               <div className="flex justify-between text-sm">
                 <span className="text-[#ffc01e] font-medium">Medium</span>
                 <span className="text-muted-foreground">
-                  {stats.mediumSolved} / {stats.totalMedium}
+                  <CountUp value={stats.mediumSolved} /> / {stats.totalMedium}
                 </span>
               </div>
               <div className="w-full bg-[#ffc01e]/20 h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-[#ffc01e] h-full rounded-full transition-all duration-1000 ease-out"
+                  className="bg-[#ffc01e] h-full rounded-full meter"
                   style={{ width: `${Math.max(mediumPercent, 1)}%` }}
                 />
               </div>
@@ -139,12 +147,12 @@ export default function LeetcodeProfile() {
               <div className="flex justify-between text-sm">
                 <span className="text-[#ff375f] font-medium">Hard</span>
                 <span className="text-muted-foreground">
-                  {stats.hardSolved} / {stats.totalHard}
+                  <CountUp value={stats.hardSolved} /> / {stats.totalHard}
                 </span>
               </div>
               <div className="w-full bg-[#ff375f]/20 h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-[#ff375f] h-full rounded-full transition-all duration-1000 ease-out"
+                  className="bg-[#ff375f] h-full rounded-full meter"
                   style={{ width: `${Math.max(hardPercent, 1)}%` }}
                 />
               </div>

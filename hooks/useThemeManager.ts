@@ -13,10 +13,7 @@ import {
   getThemeMetadata,
   cleanupInvalidThemePreference,
 } from '../themes';
-import {
-  applyTheme,
-  saveThemeWithCache,
-} from '../lib/theme-utils';
+import { applyTheme, saveThemeWithCache } from '../lib/theme-utils';
 import ReactGA from 'react-ga4';
 
 export interface UseThemeManagerReturn {
@@ -82,8 +79,9 @@ export const useThemeState = (): UseThemeManagerReturn => {
     originalMode: 'light' | 'dark';
   }>(inactivePreview);
 
-  // Get current mode from next-themes
-  const mode = resolvedTheme === 'dark' ? 'dark' : 'light';
+  // Get current mode from next-themes. Dark until told otherwise, so the server
+  // draws the same controls the browser shows first.
+  const mode = resolvedTheme === 'light' ? 'light' : 'dark';
 
   // Initialize theme on mount (only once)
   useEffect(() => {

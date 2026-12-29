@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import projects from '../data/projects.json';
+import Title from './Title';
 
 const stories: Record<string, string[]> = {
   book: [
@@ -23,7 +24,7 @@ export function Archive() {
   return (
     <section className="archive" id="archive">
       <div className="work-head">
-        <h2>More projects</h2>
+        <Title text="More projects" />
         <a
           className="text-link"
           href="https://github.com/jeevanu345?tab=repositories"

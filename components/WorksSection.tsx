@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import projects from '../data/projects.json';
+import Title from './Title';
 
 const works = [
   projects.find(p => p.slug === 'raftkv')!,
@@ -21,7 +22,7 @@ export default function WorksSection() {
   return (
     <section id="work" aria-labelledby="works-heading">
       <div className="work-head">
-        <h2 id="works-heading">Selected work</h2>
+        <Title id="works-heading" text="Selected work" />
         <Link href="/projects">
           <a className="text-link">
             All projects <ArrowRight size={18} />

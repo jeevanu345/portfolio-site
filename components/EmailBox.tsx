@@ -119,7 +119,11 @@ export default function EmailBox() {
   }
 
   return (
-    <form className="grid w-full grid-cols-1 gap-y-5" onSubmit={sendEmail}>
+    <form
+      data-motion="stagger"
+      className="grid w-full grid-cols-1 gap-y-5"
+      onSubmit={sendEmail}
+    >
       <div className="grid w-full min-w-0 gap-2">
         <Label htmlFor="contact-form-sender-name">Email Address</Label>
         <Input

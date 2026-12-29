@@ -11,6 +11,7 @@ import {
   Moon,
   Gem,
   Flower2,
+  Coffee,
   Sun,
 } from 'lucide-react';
 import { useThemeManager } from '../hooks/useThemeManager';
@@ -28,6 +29,7 @@ const icons = [
   Moon,
   Gem,
   Flower2,
+  Coffee,
 ];
 const swatches = [
   '#7ea8ff',
@@ -40,6 +42,7 @@ const swatches = [
   '#969dfa',
   '#3edda7',
   '#c99afb',
+  '#ff895f',
 ];
 export interface FloatingThemeSelectorProps {
   className?: string;
@@ -104,7 +107,7 @@ export default function FloatingThemeSelector({
           >
             <strong>{label || current}</strong>
             {themeMetadata.map(({ name, displayName }, i) => {
-              const angle = (i / 5 - 0.5) * Math.PI;
+              const angle = ((2 * i) / themeMetadata.length - 0.5) * Math.PI;
               const Icon = icons[i] || Palette;
               return (
                 <button

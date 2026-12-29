@@ -123,7 +123,7 @@ export function portfolioAnswer(question: string, previous: Turn[]) {
       /\b(?:skills?|languages?|toolkit|technologies)\b/i.test(question) &&
       !/\b(?:it|this|that|its)\b/i.test(question)
     )
-      return 'Jeevan uses Rust, Python, C++, Java, TypeScript and JavaScript. His projects also use React, Node.js, Docker, Kubernetes, PostgreSQL and machine learning tools.';
+      return 'Jeevan uses Rust, Python, C++, Java, TypeScript and JavaScript. His projects also use React, Node.js, Docker, Kubernetes, PostgreSQL, and data science and machine learning tools such as Pandas, Scikit-learn and PyTorch.';
     if (/\b(?:reach|contact|email)\b/i.test(question))
       return 'You can reach Jeevan at jeevanu345@gmail.com.';
     if (

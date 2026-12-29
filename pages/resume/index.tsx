@@ -43,15 +43,41 @@ export default function Resume() {
           </section>
         ))}
       <h2>Research</h2>
-      <h3>TapCart · NFC payment interface</h3>
-      <p>
-        Proposed an architecture for contactless merchant payments without extra
-        hardware in April 2025.
-      </p>
+      <section>
+        <h3>
+          HardRoute: Hardware-State-Aware Mixture-of-Experts Routing with
+          Per-Token Energy Budgets
+        </h3>
+        <p>Being published via BMSCE Research and Development Centre</p>
+        <p>
+          Proposed HardRoute, a runtime Mixture-of-Experts router that
+          conditions expert selection on device telemetry (battery level,
+          temperature, frequency state) through a telemetry-conditioned gate
+          bias and a per-token cost budget, trained with knowledge-distilled
+          fine-tuning and a differentiable cost penalty. In simulation, it
+          reduced modeled expert energy compared with static routing, at some
+          cost in perplexity, and gained on a total-efficiency proxy.
+        </p>
+      </section>
+      <section>
+        <h3>TapCart · NFC payment interface</h3>
+        <p>
+          Proposed an architecture for contactless merchant payments without
+          extra hardware in April 2025.
+        </p>
+      </section>
       <h2>Skills</h2>
       <p>
         Rust, Python, C++, Java, TypeScript, React, Node.js, PostgreSQL, Docker,
-        Kubernetes, AWS, Linux, Pandas and Scikit-learn.
+        Kubernetes, AWS and Linux.
+      </p>
+      <p>
+        Data science: NumPy, Pandas, SciPy, Matplotlib, Seaborn, Plotly, Jupyter
+        and Streamlit.
+      </p>
+      <p>
+        Machine learning: Scikit-learn, PyTorch, Hugging Face Transformers,
+        PEFT, TRL, OpenCV and scikit-image.
       </p>
       <p>Kannada, English and Hindi</p>
     </article>

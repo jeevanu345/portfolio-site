@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { CSSProperties, Fragment, useEffect } from 'react';
 import ReactGA from 'react-ga4';
 import {
   ArrowDown,
@@ -16,9 +16,43 @@ import WorksSection from '../components/WorksSection';
 import EmailBox from '../components/EmailBox';
 import GitHubStats from '../components/GitHubStats';
 import LeetcodeProfile from '../components/LeetcodeProfile';
+import Title from '../components/Title';
 
 const tracking = process.env.NEXT_PUBLIC_TRACKING_ID;
 if (tracking) ReactGA.initialize(tracking);
+
+const interests = [
+  'Artificial Intelligence and Machine Learning',
+  'Large Language Models and Agentic Systems',
+  'Retrieval-Augmented Generation',
+  'Distributed Systems',
+  'Backend and Systems Engineering',
+  'Developer Tools and Infrastructure',
+  'Cloud-Native Systems',
+  'Full-Stack Engineering',
+  'Observability and Reliability',
+  'Efficient AI Inference',
+];
+
+// Keeps the comma-separated list as text while letting each tool move.
+function Tools({ list }: { list: string }) {
+  const tools = list.split(', ');
+  return (
+    <>
+      {tools.map((tool, i) => (
+        <Fragment key={tool}>
+          {i > 0 && ' '}
+          <span className="tool-item">
+            <span className="tool" style={{ '--i': i } as CSSProperties}>
+              {tool}
+            </span>
+            {i < tools.length - 1 && ','}
+          </span>
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 export default function Home() {
   useEffect(() => {
@@ -84,8 +118,36 @@ export default function Home() {
       <Archive />
       <Education />
       <section id="about" className="spread" data-reveal>
-        <div>
-          <h2>About me</h2>
+        <div data-motion="stagger">
+          <Title text="About me" />
+          <p className="about-name">Jeevan U</p>
+          <p className="about-focus">
+            Software Engineering · AI Systems · Distributed Systems
+          </p>
+          <p>
+            Software engineer focused on artificial intelligence, distributed
+            systems, developer infrastructure, and full-stack engineering.
+          </p>
+          <div className="about-links">
+            <a
+              className="text-link"
+              href="https://www.linkedin.com/in/jeevanu345/"
+            >
+              LinkedIn <ArrowUpRight size={17} />
+            </a>
+            <a className="text-link" href="https://github.com/jeevanu345">
+              GitHub <ArrowUpRight size={17} />
+            </a>
+          </div>
+          <h3 className="about-engineering">Engineering</h3>
+          <p>My work and interests span:</p>
+          <ul className="interests">
+            {interests.map((area, i) => (
+              <li key={area} style={{ '--i': i } as CSSProperties}>
+                {area}
+              </li>
+            ))}
+          </ul>
           <p>
             I studied Information Science and Engineering at B.M.S. College of
             Engineering in Bengaluru. My projects range from an NFC checkout
@@ -110,25 +172,35 @@ export default function Home() {
             <Code2 size={18} /> Explore this site in VS Code
           </a>
         </div>
-        <div>
-          <h2>My toolkit</h2>
-          <dl className="toolkit">
+        <div className="toolkit-column">
+          <Title text="My toolkit" />
+          <dl className="toolkit" data-motion="toolkit">
             <dt>Languages</dt>
-            <dd>Rust, Python, C++, C, Java, JavaScript, TypeScript</dd>
+            <dd>
+              <Tools list="Rust, Python, C++, C, Java, JavaScript, TypeScript" />
+            </dd>
             <dt>Web &amp; data</dt>
             <dd>
-              React, Node.js, Express, Tailwind CSS, PostgreSQL, MySQL, MongoDB
+              <Tools list="React, Node.js, Express, Tailwind CSS, PostgreSQL, MySQL, MongoDB" />
             </dd>
             <dt>Systems</dt>
-            <dd>Linux, Docker, Kubernetes, AWS, HTTP, TCP/IP</dd>
+            <dd>
+              <Tools list="Linux, Docker, Kubernetes, AWS, HTTP, TCP/IP" />
+            </dd>
+            <dt>Data science</dt>
+            <dd>
+              <Tools list="NumPy, Pandas, SciPy, Matplotlib, Seaborn, Plotly, Jupyter, Streamlit" />
+            </dd>
             <dt>Machine learning</dt>
-            <dd>Pandas, NumPy, Scikit-learn, Jupyter, Matplotlib, Seaborn</dd>
+            <dd>
+              <Tools list="Scikit-learn, PyTorch, Hugging Face Transformers, PEFT, TRL, OpenCV, scikit-image" />
+            </dd>
           </dl>
         </div>
       </section>
       <section className="spread practice" id="practice" data-reveal>
-        <div>
-          <h2>Coding practice</h2>
+        <div data-motion="stagger">
+          <Title text="Coding practice" />
           <p>I use LeetCode to practice algorithms and data structures.</p>
           <a className="text-link" href="https://leetcode.com/u/jeevanu345/">
             View LeetCode <ArrowUpRight size={17} />
@@ -142,8 +214,8 @@ export default function Home() {
         aria-labelledby="contact-heading"
         data-reveal
       >
-        <div>
-          <h2 id="contact-heading">Get in touch</h2>
+        <div data-motion="stagger">
+          <Title id="contact-heading" text="Get in touch" />
           <p>
             Have a project in mind or a question about my work?{' '}
             <a className="text-link" href="mailto:jeevanu345@gmail.com">

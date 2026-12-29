@@ -51,6 +51,12 @@ class MyDocument extends Document {
           <link rel="prefetch" href="/projects" />
         </Head>
         <body className="transition-colors duration-300 custom-scroll-bar-x">
+          {/* Every visit starts in dark mode; switching to light lasts for that visit. */}
+          <script
+            dangerouslySetInnerHTML={{
+              __html: "try{localStorage.removeItem('theme')}catch(e){}",
+            }}
+          />
           <Main />
           <NextScript />
           <Analytics />

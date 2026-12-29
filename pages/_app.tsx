@@ -1,9 +1,11 @@
 import '../styles/globals.css';
 import '../styles/portfolio.css';
 import '../styles/studio.css';
+import '../styles/motion.css';
 import type { AppProps } from 'next/app';
 import { retireSavedChats } from '../lib/chat';
 import Cursor from '../components/Cursor';
+import Motion from '../components/Motion';
 import Header from '../components/Header';
 import Context from '../context';
 import { useEffect, useState } from 'react';
@@ -57,6 +59,7 @@ function MyApp({ Component, pageProps }: AppProps) {
           {currentLink !== 'sequoia' && <Footer />}
           <AIChatWidget />
           <Cursor />
+          <Motion />
         </Context>
         <Toaster />
       </ThemeProvider>

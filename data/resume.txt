@@ -10,11 +10,16 @@
 - 12th Grade (Karnataka State Board)
 - 10th Grade (CBSE Board)
 
+## Research
+- HardRoute: Hardware-State-Aware Mixture-of-Experts Routing with Per-Token Energy Budgets. Being published via BMSCE Research and Development Centre. Proposed HardRoute, a runtime Mixture-of-Experts router that conditions expert selection on device telemetry (battery level, temperature, frequency state) through a telemetry-conditioned gate bias and a per-token cost budget, trained with knowledge-distilled fine-tuning and a differentiable cost penalty. In simulation, it reduced modeled expert energy compared with static routing, at some cost in perplexity, and gained on a total-efficiency proxy.
+- TapCart: NFC-Based Payment Interface (April 2025). Proposed a secure NFC-based merchant payment architecture for contactless transactions without extra hardware.
+
 ## Skills
 - Languages: C++, Python, C, Java, JavaScript, HTML/CSS
 - Frameworks & Tools: React.js, Node.js, Express.js, Tailwind CSS, MySQL, MongoDB, Jupyter Notebook, Framer Motion
 - Cloud/DevOps: AWS (EC2, S3, IAM), Linux, Docker, Kubernetes, Networking basics
-- Data Science & ML: Pandas, NumPy, Scikit-learn, Feature Engineering, Matplotlib, Seaborn
+- Data Science: NumPy, Pandas, SciPy, Matplotlib, Seaborn, Plotly, Jupyter, Streamlit
+- Machine Learning: Scikit-learn, PyTorch, Hugging Face Transformers, PEFT, TRL, OpenCV, scikit-image, Feature Engineering
 
 ## Projects
 1. NCERT RAG Bot: AI-Powered NCERT Tutor. Built an intelligent AI tutor using a Retrieval-Augmented Generation (RAG) pipeline to enable conversational Q&A from NCERT Class 10 PDFs with local LLM integration, smart text chunking, vector search, and memory-based context retention. Tech: Python, Streamlit, Ollama (phi3-fast), Chroma DB, LangChain.

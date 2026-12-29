@@ -12,6 +12,7 @@ const THEME_REGISTRY = {
   midnight: () => import('./data/midnight').then(m => m.midnightTheme),
   emerald: () => import('./data/emerald').then(m => m.emeraldTheme),
   lavender: () => import('./data/lavender').then(m => m.lavenderTheme),
+  terracotta: () => import('./data/terracotta').then(m => m.terracottaTheme),
 } as const;
 
 // Get list of available theme names without loading the themes
@@ -115,6 +116,7 @@ const THEME_DISPLAY_NAMES: Record<string, string> = {
   midnight: 'Midnight',
   emerald: 'Emerald',
   lavender: 'Lavender',
+  terracotta: 'Terracotta',
 };
 
 // Get theme metadata without loading the full theme

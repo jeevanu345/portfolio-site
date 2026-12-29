@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <section className="portfolio-projects">
       <header className="portfolio-page-header">
-        <h1>Page not found</h1>
+        <h1 className="glitch">Page not found</h1>
         <p>
           Find Jeevan’s work in the project index or return to the portfolio.
         </p>

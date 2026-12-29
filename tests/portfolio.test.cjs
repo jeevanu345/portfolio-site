@@ -297,3 +297,159 @@ test('education shows the degree as completed in September 2026', () => {
   assert.doesNotMatch(view, /Expected|July 2026|Jun '26/);
   assert.doesNotMatch(fs.readFileSync(require.resolve('../data/resume.txt'), 'utf8'), /Jul 2026/);
 });
+
+test('the warm palette is offered as Terracotta without replacing the default', () => {
+  const fs = require('node:fs');
+  const read = file => fs.readFileSync(require.resolve('../' + file), 'utf8');
+  const theme = read('themes/data/terracotta.ts');
+  for (const colour of ['#fbfaf6', '#c33d14', '#17171e', '#ff895f']) assert.ok(theme.includes(colour), colour);
+  const loader = read('themes/loader.ts');
+  assert.match(loader, /terracotta: \(\) => import\('\.\/data\/terracotta'\)/);
+  assert.match(loader, /terracotta: 'Terracotta'/);
+  assert.ok(loader.indexOf('default: ()') < loader.indexOf('terracotta: ()'));
+  const picker = read('components/FloatingThemeSelector.tsx');
+  assert.equal(picker.match(/const swatches = \[([^\]]*)\]/)[1].match(/#[0-9a-f]{6}/gi).length, 11);
+  // the ring spaces buttons by how many themes there are, so none can sit on another
+  assert.match(picker, /themeMetadata\.length/);
+});
+
+test('the toolkit lists data science and machine learning tools used in the projects', () => {
+  const fs = require('node:fs');
+  const read = file => fs.readFileSync(require.resolve('../' + file), 'utf8');
+  const home = read('pages/index.tsx').replace(/\s+/g, ' ');
+  const group = name => home.match(new RegExp(`<dt>${name}</dt> <dd>(.*?)</dd>`))[1];
+  const science = ['NumPy', 'Pandas', 'SciPy', 'Matplotlib', 'Seaborn', 'Plotly', 'Jupyter', 'Streamlit'];
+  const learning = ['Scikit-learn', 'PyTorch', 'Hugging Face Transformers', 'PEFT', 'TRL', 'OpenCV', 'scikit-image'];
+  for (const tool of science) assert.ok(group('Data science').includes(tool), tool);
+  for (const tool of learning) assert.ok(group('Machine learning').includes(tool), tool);
+  const resume = read('pages/resume/index.tsx') + read('data/resume.txt');
+  for (const tool of [...science, ...learning]) assert.ok(resume.includes(tool), 'resume: ' + tool);
+});
+
+test('About me carries the focus statement, profile links and areas of work', () => {
+  const home = require('node:fs').readFileSync(require.resolve('../pages/index.tsx'), 'utf8').replace(/\s+/g, ' ');
+  const about = home.slice(home.indexOf('id="about"'), home.indexOf('My toolkit'));
+  for (const text of [
+    'Jeevan U', 'Software Engineering · AI Systems · Distributed Systems',
+    'Software engineer focused on artificial intelligence, distributed systems, developer infrastructure, and full-stack engineering.',
+    'My work and interests span:', 'https://www.linkedin.com/in/jeevanu345/', 'https://github.com/jeevanu345',
+    'I studied Information Science and Engineering',
+  ]) assert.ok(about.includes(text), text);
+  const areas = [
+    'Artificial Intelligence and Machine Learning', 'Large Language Models and Agentic Systems',
+    'Retrieval-Augmented Generation', 'Distributed Systems', 'Backend and Systems Engineering',
+    'Developer Tools and Infrastructure', 'Cloud-Native Systems', 'Full-Stack Engineering',
+    'Observability and Reliability', 'Efficient AI Inference',
+  ];
+  for (const area of areas) assert.ok(home.includes(`'${area}'`), area);
+  assert.match(about, /interests\.map/);
+});
+
+const motionSheet = () =>
+  require('node:fs').readFileSync(require.resolve('../styles/motion.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+
+// Splits out every block that starts with `opener`, matching braces.
+function blocks(css, opener) {
+  const found = [];
+  let rest = '';
+  let from = 0;
+  for (let at = css.indexOf(opener); at !== -1; at = css.indexOf(opener, from)) {
+    let depth = 0;
+    let end = css.indexOf('{', at);
+    do {
+      if (css[end] === '{') depth++;
+      if (css[end] === '}') depth--;
+      end++;
+    } while (depth && end < css.length);
+    found.push(css.slice(at, end));
+    rest += css.slice(from, at);
+    from = end;
+  }
+  return { found, rest: rest + css.slice(from) };
+}
+
+test('new motion never runs for people who ask for less, or in print', () => {
+  const css = motionSheet();
+  assert.match(css, /@media screen and \(prefers-reduced-motion: no-preference\)/);
+  const { rest } = blocks(css, '@media screen and (prefers-reduced-motion: no-preference)');
+  assert.doesNotMatch(rest, /animation|transition|@keyframes/);
+  const script = require('node:fs').readFileSync(require.resolve('../components/Motion.tsx'), 'utf8');
+  assert.match(script, /prefers-reduced-motion: no-preference/);
+});
+
+test('new keyframes only move properties that stay smooth', () => {
+  const frames = blocks(motionSheet(), '@keyframes').found;
+  assert.ok(frames.length >= 10, 'expected a real set of animations, found ' + frames.length);
+  const allowed = new Set(['transform', 'translate', 'rotate', 'scale', 'opacity', 'clip-path', 'background-position']);
+  for (const block of frames) {
+    for (const [, property] of block.matchAll(/(?:[{;]\s*)([a-z-]+)\s*:/g)) assert.ok(allowed.has(property), property + ' in ' + block.slice(0, 40));
+  }
+});
+
+test('motion is wired into the app and headings', () => {
+  const read = file => require('node:fs').readFileSync(require.resolve('../' + file), 'utf8');
+  assert.match(read('pages/_app.tsx'), /styles\/motion\.css/);
+  assert.match(read('pages/_app.tsx'), /<Motion \/>/);
+  for (const file of ['pages/index.tsx', 'components/WorksSection.tsx', 'components/FieldNotes.tsx', 'components/Education.tsx']) {
+    assert.match(read(file), /<Title[\s\n]/, file);
+  }
+});
+
+test('there is no cursor glitter, click burst or scrolling ticker', () => {
+  const fs = require('node:fs');
+  const read = file => fs.readFileSync(require.resolve('../' + file), 'utf8');
+  const motion = read('components/Motion.tsx') + read('styles/motion.css');
+  assert.doesNotMatch(motion, /canvas|\.sparks\b|cursor-glow|celebrate|marquee|addEventListener\('click'/i);
+  assert.doesNotMatch(read('pages/index.tsx') + read('components/EmailBox.tsx'), /Marquee|portfolio:celebrate/);
+  assert.equal(fs.existsSync(__dirname + '/../components/Marquee.tsx'), false);
+});
+
+test('pages change with one quiet fade and headings carry no ornament', () => {
+  const read = file => require('node:fs').readFileSync(require.resolve('../' + file), 'utf8');
+  const motion = read('components/Motion.tsx');
+  const css = read('styles/motion.css');
+  assert.doesNotMatch(motion + css, /route-wipe|BLOCKS|m-block-out|\.title[^,{]*::after/);
+  assert.doesNotMatch(css, /\.cv > |\.catalog \.project-row/);
+  assert.match(motion, /getElementById\('main'\)[\s\S]*?animate/);
+});
+
+test('every visit starts in dark mode', () => {
+  const read = file => require('node:fs').readFileSync(require.resolve('../' + file), 'utf8');
+  assert.match(read('pages/_app.tsx'), /defaultTheme="dark"/);
+  const page = read('pages/_document.tsx');
+  assert.match(page, /localStorage\.removeItem\('theme'\)/);
+  assert.ok(page.indexOf("removeItem('theme')") < page.indexOf('<Main />'), 'runs before the theme is read');
+  // The server draws the dark-mode controls, matching what the browser shows first.
+  assert.match(read('hooks/useThemeManager.ts'), /resolvedTheme === 'light' \? 'light' : 'dark'/);
+});
+
+test('the introduction stays still', () => {
+  const read = file => require('node:fs').readFileSync(require.resolve('../' + file), 'utf8');
+  const css = (read('styles/studio.css') + read('styles/motion.css')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const moving = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selector]) => /\.intro(?![\w-])|\.intro-copy|\.name-(piece|dot)/.test(selector))
+    .filter(([, , body]) => /(animation(-name)?|transition)\s*:(?!\s*none)/.test(body))
+    .map(([, selector]) => selector.trim());
+  assert.deepEqual(moving, []);
+  assert.doesNotMatch(read('components/Motion.tsx'), /\.intro/);
+  assert.doesNotMatch(read('pages/index.tsx'), /Letters/);
+  assert.match(read('styles/studio.css'), /\.intro-copy a:is\(:hover, :active\)/);
+});
+
+test('the HardRoute paper is listed without figures', () => {
+  const read = file => require('node:fs').readFileSync(require.resolve('../' + file), 'utf8');
+  for (const file of ['components/Education.tsx', 'pages/resume/index.tsx', 'data/resume.txt']) {
+    const text = read(file).replace(/\s+/g, ' ');
+    assert.ok(text.includes('HardRoute: Hardware-State-Aware Mixture-of-Experts Routing with Per-Token Energy Budgets'), file);
+    assert.ok(text.includes('Being published via BMSCE Research and Development Centre'), file);
+    const start = text.indexOf('Proposed HardRoute');
+    const end = text.indexOf('total-efficiency proxy', start);
+    assert.ok(start !== -1 && end !== -1, file);
+    const entry = text.slice(start, end);
+    assert.match(entry, /In simulation/, file);
+    assert.doesNotMatch(entry, /\d|%/, file);
+  }
+  // The chatbot drops everything between Projects and About Me.
+  const profile = read('data/resume.txt');
+  assert.ok(profile.indexOf('## Research') !== -1 && profile.indexOf('## Research') < profile.indexOf('## Projects'));
+});

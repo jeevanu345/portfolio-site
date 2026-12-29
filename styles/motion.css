@@ -1,0 +1,415 @@
+/*
+ * Motion layer. Everything that moves sits inside the one media query at the
+ * bottom, so reduced-motion visitors and printouts never see any of it.
+ */
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.letter,
+.tool {
+  display: inline-block;
+}
+.tool-item {
+  white-space: nowrap;
+}
+/* About me */
+.about-name {
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin-bottom: 4px;
+}
+.spread p.about-focus {
+  color: var(--primary);
+  font-weight: 500;
+}
+.about-links {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 30px;
+}
+.about-engineering {
+  font-size: 23px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.spread .interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0 0 30px;
+  padding: 0;
+  list-style: none;
+}
+.interests li {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  background: var(--card);
+}
+
+@media (min-width: 768px) {
+  .toolkit-column {
+    align-self: start;
+    position: sticky;
+    top: 7rem;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  body {
+    overflow-x: clip;
+  }
+
+  /* First load: header and desk */
+  .mast-inner > * {
+    animation: m-drop-in 600ms var(--portfolio-ease) backwards;
+  }
+  .mast-inner > :nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .mast-inner > :nth-child(3) {
+    animation-delay: 180ms;
+  }
+  .desk {
+    animation:
+      rise 640ms var(--portfolio-ease) 120ms backwards,
+      m-float 6s ease-in-out 1s infinite;
+  }
+  /* Headings assemble letter by letter */
+  .title[data-seen] .letter {
+    animation: m-letter-in 640ms var(--portfolio-ease) backwards;
+    animation-delay: calc(var(--i) * 30ms);
+  }
+
+  /* Selected work: cards swing up, tilt to the pointer and catch the light */
+  .works article.arrive {
+    animation: m-card-in 900ms var(--portfolio-ease) backwards;
+    transform-origin: 50% 100%;
+  }
+  .works article.arrive:nth-child(2) {
+    animation-delay: 130ms;
+  }
+  .works article.arrive:nth-child(3) {
+    animation-delay: 260ms;
+  }
+  .works .cover,
+  .project-shot {
+    transition: transform 160ms ease-out;
+  }
+  .works .cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      rgb(255 255 255 / 0.4),
+      transparent 52%
+    );
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .works .cover img {
+    transition:
+      transform 250ms var(--portfolio-ease),
+      scale 600ms var(--portfolio-ease);
+  }
+  .works .cover svg {
+    z-index: 2;
+    transition:
+      transform 180ms var(--portfolio-ease),
+      rotate 300ms var(--portfolio-ease);
+  }
+
+  /* More projects */
+  .archive-item {
+    position: relative;
+    isolation: isolate;
+  }
+  .archive-item.arrive {
+    animation: m-flip-down 760ms var(--portfolio-ease) backwards;
+    transform-origin: 50% 0;
+  }
+  .archive-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--muted);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 360ms var(--portfolio-ease);
+  }
+  .archive-item > div,
+  .archive-item > svg {
+    transition:
+      translate 300ms var(--portfolio-ease),
+      rotate 300ms var(--portfolio-ease);
+  }
+  .archive-item:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  /* Education */
+  #education.arrive [data-orientation='horizontal'] {
+    animation: m-draw 1100ms var(--portfolio-ease) 200ms backwards;
+    transform-origin: left;
+  }
+  #education [data-motion='split'][data-seen] > :first-child {
+    animation: m-from-left 800ms var(--portfolio-ease) backwards;
+  }
+  #education [data-motion='split'][data-seen] > :last-child {
+    animation: m-fade-up 800ms var(--portfolio-ease) 140ms backwards;
+  }
+
+  /* About me and toolkit */
+  [data-motion='stagger'][data-seen] > * {
+    animation: m-fade-up 620ms var(--portfolio-ease) backwards;
+  }
+  [data-motion][data-seen] > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  [data-motion][data-seen] > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  [data-motion][data-seen] > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  [data-motion][data-seen] > :nth-child(5) {
+    animation-delay: 240ms;
+  }
+  [data-motion][data-seen] > :nth-child(n + 6) {
+    animation-delay: 300ms;
+  }
+  [data-motion='stagger'][data-seen] .interests li {
+    animation: m-chip-in 640ms var(--portfolio-ease) backwards;
+    animation-delay: calc(350ms + var(--i) * 60ms);
+  }
+  .interests li,
+  .tool {
+    transition:
+      translate 200ms var(--portfolio-ease),
+      rotate 200ms var(--portfolio-ease),
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+  [data-motion='toolkit'][data-seen] dt {
+    animation: m-from-left 600ms var(--portfolio-ease) backwards;
+  }
+  [data-motion='toolkit'][data-seen] .tool {
+    animation: m-pop-up 520ms var(--portfolio-ease) backwards;
+    animation-delay: calc(120ms + var(--i) * 45ms);
+  }
+
+  /* LeetCode bars fill up */
+  [data-motion='meters'][data-seen] .meter {
+    animation: m-draw 1500ms var(--portfolio-ease) backwards;
+    transform-origin: left;
+  }
+
+  /* Contact form */
+  .contact input,
+  .contact textarea {
+    transition:
+      box-shadow 220ms ease,
+      border-color 220ms ease,
+      translate 220ms var(--portfolio-ease);
+  }
+  .contact input:focus-visible,
+  .contact textarea:focus-visible {
+    box-shadow: 0 8px 26px -10px var(--primary);
+    translate: 0 -2px;
+  }
+  .contact form button[type='submit'] {
+    position: relative;
+  }
+  /* The light sweeps inside the button, so nothing needs clipping */
+  .contact form button[type='submit']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+        100deg,
+        transparent 40%,
+        rgb(255 255 255 / 0.5) 50%,
+        transparent 60%
+      )
+      100% 0 / 300% 100% no-repeat;
+    animation: m-shimmer 3.6s ease-in-out infinite;
+  }
+
+  /* Small things */
+  .portfolio-chat-widget > button svg {
+    animation: m-wiggle 900ms ease-in-out 2.5s 3;
+  }
+  .colophon [role='img'] {
+    display: inline-block;
+    animation: m-beat 1.5s ease-in-out infinite;
+  }
+  .identity svg {
+    transition:
+      rotate 700ms var(--portfolio-ease),
+      transform 180ms var(--portfolio-ease),
+      color 160ms ease;
+  }
+  .os-button,
+  .portfolio-chat-widget > button,
+  .colophon nav a {
+    transition:
+      translate 220ms var(--portfolio-ease),
+      transform 180ms var(--portfolio-ease),
+      color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  /* Missing page */
+  .glitch {
+    animation: m-glitch 2.6s steps(2) infinite;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .works .cover:hover::after {
+      opacity: 1;
+    }
+    .works .cover:hover img {
+      scale: 1.09;
+    }
+    .works .cover:hover svg {
+      rotate: 45deg;
+    }
+    .archive-item:hover::after {
+      transform: scaleX(1);
+    }
+    .archive-item:hover > div {
+      translate: 18px 0;
+    }
+    .archive-item:hover > svg {
+      translate: -16px 0;
+      rotate: 45deg;
+    }
+    .interests li:hover,
+    .tool:hover {
+      translate: 0 -4px;
+      rotate: -3deg;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .identity:hover svg {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes m-drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-28px);
+    }
+  }
+  @keyframes m-letter-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.9em) rotate(14deg) scale(0.85);
+    }
+  }
+  @keyframes m-shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    40%,
+    100% {
+      background-position: 0 0;
+    }
+  }
+  @keyframes m-float {
+    50% {
+      translate: 0 -14px;
+    }
+  }
+  @keyframes m-card-in {
+    from {
+      opacity: 0;
+      transform: perspective(1100px) rotateX(34deg) translateY(90px) scale(0.9);
+    }
+  }
+  @keyframes m-flip-down {
+    from {
+      opacity: 0;
+      transform: perspective(900px) rotateX(-60deg) translateY(28px);
+    }
+  }
+  @keyframes m-draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes m-from-left {
+    from {
+      opacity: 0;
+      transform: translateX(-60px) skewX(7deg);
+    }
+  }
+  @keyframes m-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+  @keyframes m-chip-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px) rotate(-9deg) scale(0.6);
+    }
+  }
+  @keyframes m-pop-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.6);
+    }
+  }
+  @keyframes m-wiggle {
+    20%,
+    60% {
+      rotate: -16deg;
+    }
+    40%,
+    80% {
+      rotate: 14deg;
+    }
+  }
+  @keyframes m-beat {
+    15%,
+    45% {
+      scale: 1.35;
+    }
+    30% {
+      scale: 1;
+    }
+  }
+  @keyframes m-glitch {
+    0%,
+    80%,
+    100% {
+      translate: 0 0;
+      clip-path: inset(-10% -10% -10% -10%);
+    }
+    84% {
+      translate: -8px 0;
+      clip-path: inset(10% 0 44% 0);
+    }
+    88% {
+      translate: 9px 0;
+      clip-path: inset(54% 0 6% 0);
+    }
+    92% {
+      translate: -3px 2px;
+      clip-path: inset(-10% -10% -10% -10%);
+    }
+  }
+}
