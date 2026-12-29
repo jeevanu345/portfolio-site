@@ -72,3 +72,75 @@ export function retryAfter(ip: string, now = Date.now()) {
   }
   return ++entry.count > 12 ? Math.ceil((entry.until - now) / 1000) : 0;
 }
+
+// Return only authored facts during an outage. Never echo unverified history.
+const projectNames = [
+  /\braft[ -]?kv\b/i,
+  /\b(?:code[ -]?repair|swe[ -]?bench|grpo|repair agent)\b/i,
+  /\b(?:ncert|rag bot|tutor)\b/i,
+  /\b(?:tap[ -]?cart|nfc)\b/i,
+  /\bcanteen\b/i,
+];
+
+export function portfolioAnswer(question: string, previous: Turn[]) {
+  const named = (input: string) =>
+    catalog.filter((_, index) => projectNames[index]?.test(input));
+  let matches = named(question);
+  if (!matches.length) {
+    if (
+      /^(?:hi|hello|hey|help|who (?:are you|is jeevan)|tell me about jeevan)[.!? ]*$/i.test(
+        question
+      )
+    )
+      return 'I’m Sequoia, the portfolio assistant for Jeevan U Gowda. Ask me about his projects, technical skills or education.';
+    if (
+      /\b(?:projects?|built|portfolio|created|developed|academic work)\b/i.test(
+        question
+      ) &&
+      !/\b(?:this|that|it)\b/i.test(question)
+    )
+      return catalog.map(p => '• ' + p.title + ' (' + p.date + ')').join('\n');
+    if (
+      /\b(?:education|study|studied|college|university|degree|school)\b/i.test(
+        question
+      )
+    )
+      return 'Jeevan studied Information Science and Engineering at B.M.S. College of Engineering, VTU, in Bengaluru. His coursework included data structures, operating systems, databases, networking and machine learning.';
+    if (
+      /\b(?:skills?|languages?|toolkit|technologies)\b/i.test(question) &&
+      !/\b(?:it|this|that|its)\b/i.test(question)
+    )
+      return 'Jeevan uses Rust, Python, C++, Java, TypeScript and JavaScript. His projects also use React, Node.js, Docker, Kubernetes, PostgreSQL and machine learning tools.';
+    if (/\b(?:reach|contact|email)\b/i.test(question))
+      return 'You can reach Jeevan at jeevanu345@gmail.com.';
+    if (
+      /\b(?:it|its|this|that|more|stack|frontend|backend|database|tools|protocols?|architecture|repo|link)\b/i.test(
+        question
+      )
+    ) {
+      const last = previous
+        .slice()
+        .reverse()
+        .find(m => m.role === 'user' && named(m.content).length);
+      if (last) matches = named(last.content);
+    }
+  }
+  if (!matches.length) return null;
+  return matches
+    .map(p => {
+      if (
+        /\b(?:link|github|repo|repository|website|source|where)\b/i.test(
+          question
+        )
+      )
+        return [p.title, p.site, p.github_url].filter(Boolean).join('\n');
+      if (/\bdatabase\b/i.test(question) && p.title.startsWith('TapCart'))
+        return 'Jeevan’s project notes do not specify the database used for TapCart.';
+      return [
+        p.title + ' (' + p.date + ')',
+        p.summary,
+        'Tools include ' + p.tools + '.',
+      ].join('\n');
+    })
+    .join('\n\n');
+}

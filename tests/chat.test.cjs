@@ -91,7 +91,9 @@ test('Sequoia redirects job history questions to public portfolio topics locally
     }
     const project = response();
     await handler({method:'POST',body:{messages:[{role:'user',content:'How does TapCart work?'}]}},project);
-    assert.equal(project.code,503);
+    assert.equal(project.code,200);
+    assert.match(project.body.choices[0].message.content,/AI unavailable/);
+    assert.match(project.body.choices[0].message.content,/React Native/);
   } finally {
     if (previous !== undefined) process.env.NVIDIA_API_KEY = previous;
   }
@@ -169,5 +171,32 @@ test('uses Super with bounded Lightning fallback, protects output and limits req
   } finally {
     global.fetch=original;
     if(key===undefined)delete process.env.NVIDIA_API_KEY;else process.env.NVIDIA_API_KEY=key;
+  }
+});
+
+test('provider outage offers clearly labeled public answers with project follow-ups', async () => {
+  const key = process.env.NVIDIA_API_KEY, original = global.fetch;
+  process.env.NVIDIA_API_KEY = 'test-only';
+  global.fetch = async () => ({ok:false,status:401});
+  try {
+    const ask = async (content,previous=[]) => {
+      const res = response();
+      await handler({method:'POST',body:{messages:[...previous,{role:'user',content}]}},res);
+      assert.equal(res.code,200);
+      const answer = res.body.choices[0].message.content;
+      assert.match(answer,/AI unavailable/);
+      return answer;
+    };
+    assert.match(await ask('Hello!'), /Jeevan U Gowda/);
+    const all=await ask('What has Jeevan built?');
+    for (const name of ['RaftKV','Code-Repair','NCERT','TapCart','Instant Canteen']) assert.ok(all.includes(name));
+    assert.doesNotMatch(all,/embroidery|Renure/i);
+    assert.match(await ask('Which frontend did it use?', [{role:'user',content:'How does TapCart work?'},{role:'assistant',content:'Unverified content'}]),/React Native/);
+    assert.match(await ask('Where did he study?'),/B.M.S/);
+    assert.match(await ask('What are his skills?'),/Python/);
+    assert.match(await ask('Send me the RaftKV GitHub link'),/github.com\/jeevanu345\/raftkv/);
+  } finally {
+    global.fetch=original;
+    if (key===undefined)delete process.env.NVIDIA_API_KEY;else process.env.NVIDIA_API_KEY=key;
   }
 });

@@ -3,6 +3,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { MAX_CONTENT, MAX_MESSAGES } from '../../lib/chat';
 import {
+  portfolioAnswer,
   redirectAnswer,
   restricted,
   retryAfter,
@@ -75,7 +76,7 @@ export default async function handler(
   const question = messages[messages.length - 1].content.trim();
   if (restricted(question)) return answer(redirectAnswer);
   const key = process.env.NVIDIA_API_KEY?.trim();
-  if (!key) return res.status(503).json(unavailable);
+
   // Keep prior turns as quoted data, never as client-defined instruction roles.
   const previous = messages
     .slice(-11, -1)
@@ -84,6 +85,13 @@ export default async function handler(
       role,
       content: content.slice(0, 1200),
     }));
+  const unavailableReply = (status: number) => {
+    const fact = portfolioAnswer(question, previous);
+    if (fact)
+      return answer('From Jeevan’s portfolio (AI unavailable)\n\n' + fact);
+    return res.status(status).json(unavailable);
+  };
+  if (!key) return unavailableReply(503);
   try {
     if (!prompt)
       prompt = systemPrompt(
@@ -93,7 +101,7 @@ export default async function handler(
         )
       );
   } catch {
-    return res.status(503).json(unavailable);
+    return unavailableReply(503);
   }
   for (const model of models) {
     const controller = new AbortController();
@@ -126,7 +134,7 @@ export default async function handler(
       if (response.status === 429) return limited(30);
       if (!response.ok) {
         if (response.status === 404 || response.status >= 500) continue;
-        return res.status(502).json(unavailable);
+        return unavailableReply(502);
       }
       const choice = (await response.json())?.choices?.[0];
       const text = choice?.message?.content;
@@ -141,11 +149,11 @@ export default async function handler(
     } catch {
       if (res.destroyed) return;
       if (controller.signal.aborted && model === models[1])
-        return res.status(504).json(unavailable);
+        return unavailableReply(504);
     } finally {
       clearTimeout(timeout);
       res.off?.('close', cancel);
     }
   }
-  return res.status(502).json(unavailable);
+  return unavailableReply(502);
 }
