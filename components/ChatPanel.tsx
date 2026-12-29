@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Bot, Send, X } from 'lucide-react';
 import Link from 'next/link';
 import { useChat } from '../hooks/useChat';
+import ReplyText from './ReplyText';
 import { MAX_CONTENT } from '../lib/chat';
 
 export default function ChatPanel({
@@ -17,6 +18,11 @@ export default function ChatPanel({
   const scroller = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  // Replies already in the conversation when it opened stay still.
+  const [seen, setSeen] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (ready) setSeen(new Set(messages.map(message => message.id)));
+  }, [ready]);
   useEffect(() => {
     if (follow.current && scroller.current)
       scroller.current.scrollTop = scroller.current.scrollHeight;
@@ -126,35 +132,57 @@ export default function ChatPanel({
             ))}
           </div>
         )}
-        {messages.map(message => (
-          <div
-            key={message.id}
-            className={`flex gap-2 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-          >
-            {message.role === 'assistant' && (
-              <Bot
-                aria-label="Sequoia AI"
-                className="shrink-0 mt-2"
-                size={20}
-              />
-            )}
+        {messages.map(message => {
+          const fresh =
+            message.role === 'assistant' && !!seen && !seen.has(message.id);
+          return (
             <div
-              className={`min-w-0 max-w-[85%] rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap break-words ${message.role === 'user' ? 'bg-primary text-primary-foreground rounded-br-md' : 'bg-muted text-foreground rounded-bl-md'}`}
+              key={message.id}
+              className={`flex gap-2 ${message.role === 'user' ? 'justify-end' : 'justify-start'} ${fresh ? 'reply-new' : ''}`}
             >
-              <span className="sr-only">
-                {message.role === 'user' ? 'You: ' : 'Sequoia AI: '}
-              </span>
-              {message.content}
+              {message.role === 'assistant' && (
+                <Bot
+                  aria-label="Sequoia AI"
+                  className="shrink-0 mt-2"
+                  size={20}
+                />
+              )}
+              <div
+                className={`min-w-0 max-w-[85%] rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap break-words ${message.role === 'user' ? 'bg-primary text-primary-foreground rounded-br-md' : 'bg-muted text-foreground rounded-bl-md'}`}
+              >
+                <span className="sr-only">
+                  {message.role === 'user' ? 'You: ' : 'Sequoia AI: '}
+                </span>
+                {fresh ? (
+                  <ReplyText
+                    text={message.content}
+                    onDone={() =>
+                      setSeen(before => new Set(before).add(message.id))
+                    }
+                  />
+                ) : (
+                  message.content
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         {loading && (
-          <p role="status" className="text-sm text-muted-foreground">
-            Sequoia AI is thinking…
-          </p>
+          <div className="flex gap-2 justify-start reply-new">
+            <Bot aria-hidden="true" className="shrink-0 mt-2" size={20} />
+            <p
+              role="status"
+              className="chat-typing bg-muted rounded-2xl rounded-bl-md"
+            >
+              <span className="sr-only">Sequoia AI is thinking…</span>
+              <i />
+              <i />
+              <i />
+            </p>
+          </div>
         )}
         {error && (
-          <p role="alert" className="text-sm">
+          <p role="alert" className="text-sm reply-new">
             {error}
           </p>
         )}

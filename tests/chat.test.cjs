@@ -244,3 +244,22 @@ test('replies that never call NVIDIA do not use up the request allowance', async
     if (key === undefined) delete process.env.NVIDIA_API_KEY; else process.env.NVIDIA_API_KEY = key;
   }
 });
+
+test('a new reply arrives word by word, and a long one takes no longer', () => {
+  const { replyParts } = require('../lib/reply.ts');
+  const text = 'Jeevan built RaftKV,\n\nand  TapCart.';
+  const parts = replyParts(text);
+  assert.equal(parts.map(p => p.part).join(''), text);
+  const words = parts.filter(p => p.delay !== undefined);
+  assert.deepEqual(words.map(p => p.delay), [0, 35, 70, 105, 140]);
+  assert.deepEqual(words.map(p => p.last), [false, false, false, false, true]);
+  assert.ok(replyParts('word '.repeat(600)).filter(p => p.delay !== undefined).at(-1).delay <= 1400);
+});
+
+test('the chat shows dots while it works and animates only replies that just arrived', () => {
+  const panel = fs.readFileSync(require.resolve('../components/ChatPanel.tsx'), 'utf8');
+  assert.match(panel, /chat-typing/);
+  assert.match(panel, /<ReplyText/);
+  assert.match(panel, /!seen\.has\(message\.id\)/);
+  assert.match(fs.readFileSync(require.resolve('../styles/portfolio.css'), 'utf8'), /prefers-reduced-motion: reduce\) \{\s*\.chat-typing i,\s*\.reply-new,\s*\.reply-word/);
+});
