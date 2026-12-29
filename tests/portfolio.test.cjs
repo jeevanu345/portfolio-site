@@ -216,3 +216,17 @@ test('fresh visits and reset always use Default regardless of saved palette', ()
   assert.doesNotMatch(source, /midnight|loadThemePreference/);
   assert.match(source, /getThemeByName\('default'\)/);
 });
+
+test('the @ home link and browser icons share one mark across themes', () => {
+  const read = path => require('node:fs').readFileSync(path, 'utf8');
+  const header = read('components/Header.tsx');
+  const icon = read('public/meta/favicon.svg');
+  const pinned = read('public/meta/safari-pinned-tab.svg');
+  const mark = icon.match(/<path d="([^"]+)"/)[1];
+  assert.match(header, /aria-label="Jeevan U home"/);
+  assert.ok(header.includes(`d="${mark}"`));
+  assert.ok(pinned.includes(`d="${mark}"`));
+  for (const file of ['components/meta/MetaTags.tsx', 'public/meta/site.webmanifest', 'public/meta/browserconfig.xml']) {
+    assert.doesNotMatch(read(file), /\?v=j1/);
+  }
+});

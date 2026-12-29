@@ -50,14 +50,14 @@ export default function Header({ currentLink = '', loading = false }) {
             aria-label="Jeevan U home"
           >
             <svg
-              width="37"
+              width="32"
               height="32"
-              viewBox="0 0 37 32"
+              viewBox="0 0 14 14"
               fill="currentColor"
+              fillRule="evenodd"
               aria-hidden="true"
             >
-              <path d="M5 1h4v4H5zm23 0h4v4h-4zM9 5h4v4H9zm15 0h4v4h-4zM5 12h4V9h19v3h4v4h4v11h-4v-7h-4v7H9v-7H5v7H1V16h4zM9 27v4H4v-4zm19 0h5v4h-5z" />
-              <path d="M12 15h4v5h-4zm10 0h4v5h-4z" fill="var(--background)" />
+              <path d="M4 0H10V1H12V2H13V4H14V9H13V10H9V9H8V10H5V9H4V5H5V4H10V8H12V4H11V3H10V2H4V3H3V4H2V10H3V11H4V12H11V14H4V13H2V12H1V10H0V4H1V2H2V1H4ZM6 6H8V8H6Z" />
             </svg>
             <b>jeevan.u</b>
           </a>

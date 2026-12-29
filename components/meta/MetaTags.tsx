@@ -65,29 +65,29 @@ export default function MetaTags() {
 
   return (
     <Head>
-      <link rel="icon" href="/meta/favicon.svg?v=j1" type="image/svg+xml" />
-      <link rel="shortcut icon" href="/favicon.ico?v=j1" />
+      <link rel="icon" href="/meta/favicon.svg?v=at1" type="image/svg+xml" />
+      <link rel="shortcut icon" href="/favicon.ico?v=at1" />
       <link
         rel="apple-touch-icon"
         sizes="180x180"
-        href="/meta/apple-touch-icon.png?v=j1"
+        href="/meta/apple-touch-icon.png?v=at1"
       />
       <link
         rel="icon"
         type="image/png"
         sizes="32x32"
-        href="/meta/favicon-32x32.png?v=j1"
+        href="/meta/favicon-32x32.png?v=at1"
       />
       <link
         rel="icon"
         type="image/png"
         sizes="16x16"
-        href="/meta/favicon-16x16.png?v=j1"
+        href="/meta/favicon-16x16.png?v=at1"
       />
-      <link rel="manifest" href="/meta/site.webmanifest?v=j1" />
+      <link rel="manifest" href="/meta/site.webmanifest?v=at1" />
       <link
         rel="mask-icon"
-        href="/meta/safari-pinned-tab.svg?v=j1"
+        href="/meta/safari-pinned-tab.svg?v=at1"
         color="#000000"
       />
       <meta name="msapplication-TileColor" content="#000000" />
