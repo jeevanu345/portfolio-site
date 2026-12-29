@@ -182,10 +182,6 @@
   .portfolio-chat-widget > button svg {
     animation: m-wiggle 900ms ease-in-out 2.5s 3;
   }
-  .colophon [role='img'] {
-    display: inline-block;
-    animation: m-beat 1.5s ease-in-out infinite;
-  }
   .identity svg {
     transition:
       rotate 700ms var(--portfolio-ease),
@@ -267,15 +263,6 @@
     40%,
     80% {
       rotate: 14deg;
-    }
-  }
-  @keyframes m-beat {
-    15%,
-    45% {
-      scale: 1.35;
-    }
-    30% {
-      scale: 1;
     }
   }
   @keyframes m-glitch {

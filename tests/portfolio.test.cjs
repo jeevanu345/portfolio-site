@@ -379,7 +379,7 @@ test('new motion never runs for people who ask for less, or in print', () => {
 
 test('new keyframes only move properties that stay smooth', () => {
   const frames = blocks(motionSheet(), '@keyframes').found;
-  assert.ok(frames.length >= 6, 'expected a real set of animations, found ' + frames.length);
+  assert.ok(frames.length >= 5, 'expected a real set of animations, found ' + frames.length);
   const allowed = new Set(['transform', 'translate', 'rotate', 'scale', 'opacity', 'clip-path', 'background-position']);
   for (const block of frames) {
     for (const [, property] of block.matchAll(/(?:[{;]\s*)([a-z-]+)\s*:/g)) assert.ok(allowed.has(property), property + ' in ' + block.slice(0, 40));
@@ -483,4 +483,10 @@ test('spoken languages are listed as English, Kannada, Hindi everywhere', () => 
   assert.match(read('pages/index.tsx'), /I speak English, Kannada and Hindi\./);
   assert.match(read('pages/resume/index.tsx'), /English, Kannada and Hindi/);
   assert.match(read('data/resume.txt'), /English \(Fluent\), Kannada \(Native\), Hindi \(Fluent\)/);
+});
+
+test('the footer heart stays still', () => {
+  const read = file => require('node:fs').readFileSync(require.resolve('../' + file), 'utf8');
+  for (const sheet of ['styles/motion.css', 'styles/studio.css', 'styles/portfolio.css', 'styles/globals.css'])
+    assert.doesNotMatch(read(sheet), /m-beat|\.colophon \[role='img'\][^}]*animation/, sheet);
 });
