@@ -35,15 +35,11 @@ export function useChat() {
   };
   useEffect(() => {
     update(readConversation());
-    // Retire the unversioned template history; never import another identity's chat.
-    try {
-      localStorage.removeItem('sequoia-history');
-      localStorage.removeItem('session-id-sequoia');
-    } catch {}
     window.addEventListener(CHAT_EVENT, clear);
     return () => {
       window.removeEventListener(CHAT_EVENT, clear);
       request.current?.abort();
+      request.current = null;
     };
   }, []);
   const send = async (text: string, retry = false) => {
@@ -72,14 +68,23 @@ export function useChat() {
     request.current = controller;
     const timeout = setTimeout(() => controller.abort(), 45000);
     try {
+      const turns = messages.slice(-11);
+      if (turns[0]?.role === 'assistant') turns.shift();
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: messages.map(({ role, content }) => ({ role, content })),
+          messages: turns.map(({ role, content }) => ({ role, content })),
         }),
       });
+      if (response.status === 429) {
+        if (request.current === controller)
+          setError(
+            'Too many questions at once. Please wait a minute and retry.'
+          );
+        return;
+      }
       if (!response.ok) throw new Error('Request failed');
       const result = await response.json();
       const answer = result?.choices?.[0]?.message?.content;

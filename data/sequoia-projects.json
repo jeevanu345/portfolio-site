@@ -1,0 +1,38 @@
+[
+  {
+    "title": "RaftKV – Raft-Replicated Key-Value Store",
+    "date": "February 2026",
+    "tools": "Rust, gRPC (tonic), RESP2/RESP3, sled, Docker, Kubernetes (Helm), Grafana",
+    "summary": "Jeevan built a Raft-replicated key-value store in Rust. Redis clients use the RESP2/RESP3 wire protocol and peers communicate over gRPC. The consensus core is a pure state machine that emits typed actions for deterministic simulation testing.",
+    "github_url": "https://github.com/jeevanu345/raftkv",
+    "site": "https://raftkv.app"
+  },
+  {
+    "title": "Code-Repair Agent with Execution-Grounded RL on SWE-Bench",
+    "date": "April 2026",
+    "tools": "Python, TRL (GRPO), vLLM, Docker, Ray, PostgreSQL, Redis, Terraform, Prometheus, W&B",
+    "summary": "Jeevan trained an LLM agent with GRPO to resolve real GitHub issues from SWE-bench Lite/Verified. Its ReAct loop used Bash, file reading, writing and editing, grep, repository mapping and test execution in an ephemeral Docker sandbox with resource limits and networking disabled.",
+    "github_url": "https://github.com/jeevanu345/Code-Repair-Agent-with-Execution-Grounded-RL-on-SWE-Bench"
+  },
+  {
+    "title": "NCERT RAG Bot – AI-Powered NCERT Tutor",
+    "date": "September 2025",
+    "tools": "Python, Streamlit, Ollama (phi3-fast), Chroma Vector DB, LangChain, PyPDF, FAISS",
+    "summary": "Jeevan built a tutor for conversational questions about NCERT Class 10 PDFs. It uses local LLM inference, smart text chunking and vector retrieval. Semantic search and conversation memory keep follow-up answers in context.",
+    "github_url": "https://github.com/jeevanu345/NCERT-RAG-Bot"
+  },
+  {
+    "title": "TapCart – NFC-Based Smart Retail System",
+    "date": "November 2025",
+    "tools": "NFC, IoT, React Native, Node.js, Express.js, cloud APIs",
+    "summary": "Jeevan designed an IoT retail platform for tap-to-shop purchases through NFC. A React Native frontend connects to a Node.js and Express.js backend with cloud APIs to synchronize inventory across devices in real time.",
+    "github_url": "https://github.com/jeevanu345/TapCart"
+  },
+  {
+    "title": "Instant Canteen – Smart Campus Food Ordering & Payment System",
+    "date": "March 2025",
+    "tools": "React, TypeScript, Tailwind CSS, Vite, Supabase, Netlify",
+    "summary": "Jeevan built a campus platform for students to pre-order meals and pay instantly using UPI QR codes. Vendors manage menus and orders through a real-time dashboard backed by Supabase.",
+    "github_url": "https://github.com/jeevanu345/Canteen-Management-Application"
+  }
+]

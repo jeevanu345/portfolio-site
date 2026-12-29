@@ -70,7 +70,9 @@ styles/      global and component styling
 
 The portfolio belongs to **Jeevan U Gowda**. Both the floating chat and `/sequoia` use the same chat component. Set `NVIDIA_API_KEY` only in server environment configuration; never prefix it with `NEXT_PUBLIC_`. Deploy with a Next.js server (for example Vercel), not a static GitHub Pages export.
 
-History uses `jeevan-u-gowda:chat:v1` in this browser’s localStorage, with a random UUID, a versioned schema, at most 40 messages of 8,000 characters each, and 30 days of inactivity expiry. Different browsers/devices do not share history. People sharing the same browser profile share its storage; use **New chat** on a shared device. Storage failure falls back to memory. Prompts are sent to NVIDIA for answers, but are not sent to portfolio analytics or persisted by this API. New chat cancels the pending response and resets only local history. Chat text is rendered as escaped text, never executable HTML.
+Chat history lives in sessionStorage for the current tab. New chat cancels any pending reply and replaces the conversation. The app clears the legacy localStorage history on load. When storage is blocked, messages stay in memory. Browser session restoration can restore tab storage.
+
+The Arch site forwards requests to the same API. The server sends the latest question and up to ten prior turns to NVIDIA Nemotron 3.5 Super, with Lightning as a fallback for transient failures. The handler limits each message to 4,000 characters and each request to 96 KB. A warm server instance allows 12 requests per minute per client IP. This is a best-effort limit across serverless deployments. The handler does not store conversations. Both clients render replies as plain text.
 
 The old external deletion endpoint is retired. Dummy credential authentication is disabled; real authentication must be implemented before enabling sign-in. Configure `NEXTAUTH_SECRET` server-side if using NextAuth.
 

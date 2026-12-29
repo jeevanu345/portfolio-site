@@ -128,3 +128,10 @@ test('reduced motion, missing API or failed capture still switch immediately', (
   assert.equal(calls.length, 3);
   assert.equal(transitions.length, 0);
 });
+
+test('the reveal has a wider, translucent gradient', () => {
+  const css = fs.readFileSync('styles/studio.css', 'utf8');
+  assert.ok(css.includes('clamp(64px, 11vmax, 176px)'));
+  assert.ok(css.includes('rgb(0 0 0 / 18%)'));
+  assert.ok(css.includes('rgb(0 0 0 / 82%)'));
+});

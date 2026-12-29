@@ -187,10 +187,10 @@ test('sleeping cat keeps a still face, a breathing back and three connected tail
   assert.doesNotMatch(css, /\.cat-rest\s*\{[^}]*animation:/);
 });
 
-test('desktop illustration grows by 15 percent without scaling the mobile layout', () => {
+test('desk grows another 18 percent with a responsive mobile cap', () => {
   const css = require('node:fs').readFileSync(require.resolve('../styles/studio.css'), 'utf8');
-  assert.match(css, /@media \(min-width: 821px\)\s*\{[^@]*?\.desk\s*\{[^}]*width: 115%/);
-  assert.match(css, /\.desk\s*\{\s*width: min\(100%, 575px\)/);
+  assert.match(css, /@media \(min-width: 821px\)\s*\{[^@]*?\.desk\s*\{[^}]*width: 135\.7%/);
+  assert.match(css, /\.desk\s*\{\s*width: min\(108%, 678px\)/);
 });
 
 test('contact has a full-width single column and the requested placeholders', () => {

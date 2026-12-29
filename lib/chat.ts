@@ -3,7 +3,7 @@ import { v4 as uuid } from 'uuid';
 export const CHAT_KEY = 'jeevan-u-gowda:chat:v1';
 export const CHAT_EVENT = 'jeevan-chat-reset';
 export const MAX_MESSAGES = 40;
-export const MAX_CONTENT = 8000;
+export const MAX_CONTENT = 4000;
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -39,9 +39,18 @@ export function validMessages(value: unknown): value is ChatMessage[] {
     new Set(value.map(m => m.id)).size === value.length
   );
 }
+export function retireSavedChats() {
+  try {
+    for (const key of [CHAT_KEY, 'sequoia-history', 'session-id-sequoia'])
+      localStorage.removeItem(key);
+  } catch {
+    // The browser may block access to storage.
+  }
+}
+
 export function readConversation(): Conversation {
   try {
-    const raw = localStorage.getItem(CHAT_KEY);
+    const raw = sessionStorage.getItem(CHAT_KEY);
     if (raw && raw.length < 400000) {
       const data = JSON.parse(raw);
       if (
@@ -50,8 +59,8 @@ export function readConversation(): Conversation {
         /^[0-9a-f-]{36}$/i.test(data.conversationId) &&
         validMessages(data.messages) &&
         typeof data.updatedAt === 'number' &&
-        data.updatedAt <= Date.now() &&
-        Date.now() - data.updatedAt < 30 * 86400000
+        data.updatedAt > 0 &&
+        data.updatedAt <= Date.now()
       )
         return data;
     }
@@ -62,7 +71,7 @@ export function readConversation(): Conversation {
 }
 export function saveConversation(data: Conversation): boolean {
   try {
-    localStorage.setItem(CHAT_KEY, JSON.stringify(data));
+    sessionStorage.setItem(CHAT_KEY, JSON.stringify(data));
     return true;
   } catch {
     return false;

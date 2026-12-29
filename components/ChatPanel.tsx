@@ -180,8 +180,8 @@ export default function ChatPanel({
       >
         <p className="text-xs text-muted-foreground">
           {persistent
-            ? 'History stays in this browser for up to 30 days. Shared device? Start a new chat when finished.'
-            : 'Browser storage unavailable. History lasts until you leave this chat.'}
+            ? 'Chat stays in this tab until you close it or start a new chat. Messages go to NVIDIA.'
+            : 'Storage unavailable. Chat lasts until you leave. Messages go to NVIDIA.'}
         </p>
         {loading && (
           <button

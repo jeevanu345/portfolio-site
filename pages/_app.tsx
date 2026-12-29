@@ -2,6 +2,7 @@ import '../styles/globals.css';
 import '../styles/portfolio.css';
 import '../styles/studio.css';
 import type { AppProps } from 'next/app';
+import { retireSavedChats } from '../lib/chat';
 import Cursor from '../components/Cursor';
 import Header from '../components/Header';
 import Context from '../context';
@@ -18,6 +19,7 @@ function MyApp({ Component, pageProps }: AppProps) {
   const [currentLink, setCurrentLink] = useState('');
   const clientRouter = useRouter();
   useEffect(() => {
+    retireSavedChats();
     const start = () => {
       setLoading(true);
     };
