@@ -402,7 +402,7 @@
   overflow-wrap: anywhere;
 }
 .portfolio-page-header p,
-.portfolio-case header > p:last-child {
+.portfolio-case header > p:last-of-type {
   font-size: clamp(1.08rem, 2vw, 1.4rem);
   line-height: 1.5;
   color: var(--muted-foreground);

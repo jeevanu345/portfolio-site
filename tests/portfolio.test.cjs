@@ -44,21 +44,25 @@ test('technology or project search survives sorting and leaves source order inta
   assert.equal(items[0].title, 'B');
 });
 
-test('each project has a distinct illustration at the pixel desk scale', () => {
+test('featured projects show real screenshots instead of drawings', () => {
   const fs = require('node:fs');
-  const images = projects.map(({art}) => {
-    assert.match(art, /^[a-z]+$/);
-    const png = fs.readFileSync(require.resolve('../public/images/' + art + '.png'));
-    assert.equal(png.readUInt32BE(16),96);
-    assert.equal(png.readUInt32BE(20),76);
-    return png.toString('base64');
-  });
-  assert.equal(new Set(images).size,projects.length);
+  const withShots = projects.filter(p => p.image);
+  assert.deepEqual(withShots.map(p => p.slug), [
+    'raftkv', 'code-repair-agent', 'tapcart',
+  ]);
+  for (const project of withShots) {
+    assert.ok(project.imageAlt);
+    assert.ok(fs.statSync(require.resolve('../public' + project.image)).size > 0);
+  }
+  const sources = ['ProjectCard', 'WorksSection', 'FieldNotes']
+    .map(name => fs.readFileSync(require.resolve('../components/' + name + '.tsx'), 'utf8'))
+    .join('') + fs.readFileSync(require.resolve('../styles/studio.css'), 'utf8');
+  assert.doesNotMatch(sources, /project-art|images\/(raft|cart|repair|book|bowl|music|genome)/);
 });
 
 test('education keeps the original dates, school boards, coursework and research',()=>{
   const html=require('node:fs').readFileSync(require.resolve('../components/Education.tsx'),'utf8');
-  for(const item of ["Aug '22 - Jun '26","July 2026",'Relevant Coursework','Karnataka State Board','CBSE Board','Apr 2021 – Jun 2022','2019 – 2020',"Apr '25",'TapCart','View Resume']) assert.ok(html.includes(item),item);
+  for(const item of ["Aug '22 - Sep '26","September 2026",'Relevant Coursework','Karnataka State Board','CBSE Board','Apr 2021 – Jun 2022','2019 – 2020',"Apr '25",'TapCart','View Resume']) assert.ok(html.includes(item),item);
 });
 
 test('project and palette controls use the site menu, including compact variants', () => {
@@ -229,4 +233,67 @@ test('the @ home link and browser icons share one mark across themes', () => {
   for (const file of ['components/meta/MetaTags.tsx', 'public/meta/site.webmanifest', 'public/meta/browserconfig.xml']) {
     assert.doesNotMatch(read(file), /\?v=j1/);
   }
+});
+
+test('default colorway is cool, readable and the same before and after scripts load', () => {
+  const read = name => require('node:fs').readFileSync(require.resolve('../' + name), 'utf8');
+  const theme = read('themes/data/default.ts');
+  const css = read('styles/studio.css');
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const light = hex => rgb(hex)
+    .map(v => v / 255)
+    .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a, b) => {
+    const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  for (const [mode, selector] of [['light', ':root'], ['dark', '.dark']]) {
+    const block = theme.match(new RegExp(mode + ': \\{([^}]*)\\}'))[1];
+    const color = Object.fromEntries(
+      [...block.matchAll(/(\w+): '(#[0-9a-f]{6})'/g)].map(m => [m[1], m[2]])
+    );
+    const [red, , blue] = rgb(color.primary);
+    assert.ok(blue > red, mode + ' accent is blue, not coral');
+    const [bgRed, , bgBlue] = rgb(color.background);
+    assert.ok(bgBlue >= bgRed, mode + ' background is cool, not cream');
+    for (const [text, surface] of [
+      ['foreground', 'background'], ['mutedForeground', 'background'],
+      ['primary', 'background'], ['primary', 'card'],
+      ['primaryForeground', 'primary'], ['accentForeground', 'accent'],
+    ]) {
+      assert.ok(contrast(color[text], color[surface]) >= 4.5, `${mode} ${text} on ${surface}`);
+    }
+    const preload = css.match(new RegExp('\\n' + selector.replace('.', '\\.') + ' \\{([^}]*)\\}'))[1];
+    for (const name of ['background', 'foreground', 'primary', 'border']) {
+      assert.ok(preload.includes(`--${name}: ${color[name]};`), `${mode} preload ${name}`);
+    }
+  }
+});
+
+test('nothing left over from the starter template is published', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { createHash } = require('node:crypto');
+  const root = path.join(__dirname, '..');
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+  assert.deepEqual(walk(path.join(root, 'public')).filter(file => file.endsWith('.pdf')), []);
+  for (const gone of ['images', 'public/undercons.gif', 'public/images/hubspot.svg', 'blogs/sample.mdx']) {
+    assert.equal(fs.existsSync(path.join(root, gone)), false, gone);
+  }
+  const card = fs.readFileSync(path.join(root, 'public/meta/meta-social-image.png'));
+  const blob = createHash('sha1').update(`blob ${card.length}\0`).update(card).digest('hex');
+  assert.notEqual(blob, '861c244ac88c57d072943ee71b298bdfe68304d4', 'link preview is still the template one');
+  assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630]);
+});
+
+test('education shows the degree as completed in September 2026', () => {
+  const fs = require('node:fs');
+  const view = fs.readFileSync(require.resolve('../components/Education.tsx'), 'utf8');
+  assert.match(view, /Graduated:/);
+  assert.match(view, /September 2026/);
+  assert.match(view, /Aug '22 - Sep '26/);
+  assert.doesNotMatch(view, /Expected|July 2026|Jun '26/);
+  assert.doesNotMatch(fs.readFileSync(require.resolve('../data/resume.txt'), 'utf8'), /Jul 2026/);
 });

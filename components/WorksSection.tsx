@@ -32,11 +32,11 @@ export default function WorksSection() {
         {works.map(work => (
           <article key={work.title} data-reveal>
             <a
-              className={'cover ' + work.art}
+              className="cover"
               aria-label={'Open ' + work.title}
               href={work.demo_url || '/projects/' + work.slug}
             >
-              <span aria-hidden="true" />
+              <img src={work.image} alt={work.imageAlt} />
               <ArrowUpRight size={22} />
             </a>
             <h3>{work.title}</h3>

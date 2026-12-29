@@ -30,7 +30,7 @@ const icons = [
   Flower2,
 ];
 const swatches = [
-  '#e09f70',
+  '#7ea8ff',
   '#38bdf8',
   '#92d67e',
   '#d0a281',

@@ -21,7 +21,7 @@ export default function Education() {
 
       <div className="flex justify-between flex-col lg:flex-row">
         <div className="text-4xl xl:text-5xl mb-6 lg:mb-0 flex items-center justify-center Arialic_Hollow text-muted-foreground font-light">
-          Aug '22 - Jun '26
+          Aug '22 - Sep '26
         </div>
         <div className="flex flex-col justify-between sm:w-[500px]">
           <div className="text-muted-foreground font-light">
@@ -39,10 +39,8 @@ export default function Education() {
           </div>
           <div className="text-light text-muted-foreground mt-2 space-y-1">
             <p>
-              <span className="font-medium text-foreground">
-                Expected Graduation:
-              </span>{' '}
-              July 2026
+              <span className="font-medium text-foreground">Graduated:</span>{' '}
+              September 2026
             </p>
             <p>
               <span className="font-medium text-foreground">

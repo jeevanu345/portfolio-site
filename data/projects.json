@@ -10,7 +10,9 @@
     "stars": 0,
     "priority": 10,
     "category": "Systems Project",
-    "slug": "raftkv"
+    "slug": "raftkv",
+    "image": "/projects/raftkv.jpg",
+    "imageAlt": "RaftKV console showing a live three-node cluster with node 2 as leader"
   },
   {
     "art": "repair",
@@ -24,6 +26,8 @@
     "priority": 9,
     "category": "AI/ML Project",
     "slug": "code-repair-agent",
+    "image": "/projects/code-repair-agent.jpg",
+    "imageAlt": "SWE-RL console form for starting a repair run on a SWE-bench issue",
     "caseStudy": {
       "problem": "A patch that looks plausible can still fail the repository\u2019s real tests.",
       "architecture": [
@@ -47,6 +51,8 @@
     "priority": 8,
     "category": "Retail software",
     "slug": "tapcart",
+    "image": "/projects/tapcart.jpg",
+    "imageAlt": "TapCart store overview with revenue, orders and stock, shown with demo data",
     "caseStudy": {
       "problem": "Customers need a quick path from a physical product to checkout, while stores need a way to keep inventory and orders organized.",
       "architecture": [

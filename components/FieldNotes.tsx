@@ -1,6 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
 import projects from '../data/projects.json';
-import { ProjectArt } from './ProjectCard';
 
 const stories: Record<string, string[]> = {
   book: [
@@ -41,7 +40,6 @@ export function Archive() {
             key={project.github_url}
             href={project.github_url}
           >
-            <ProjectArt art={project.art} />
             <div>
               <h3>{stories[project.art]?.[0] || project.title}</h3>
               <p>{stories[project.art]?.[1] || project.tagline}</p>

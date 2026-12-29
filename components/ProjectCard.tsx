@@ -4,6 +4,8 @@ import Link from 'next/link';
 export type ProjectCardProps = {
   title: string;
   art: string;
+  image?: string;
+  imageAlt?: string;
   tagline: string;
   badges: string[];
   year: number;
@@ -21,20 +23,15 @@ export type ProjectCardProps = {
   };
 };
 
-export function ProjectArt({ art }: { art: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={'project-art ' + art}
-      style={{ backgroundImage: 'url(/images/' + art + '.png)' }}
-    />
-  );
+export function ProjectShot({ src, alt }: { src?: string; alt?: string }) {
+  if (!src) return null;
+  return <img className="project-shot" src={src} alt={alt || ''} />;
 }
 
 export default function ProjectCard(project: ProjectCardProps) {
   return (
     <article id={project.slug} className="project-row">
-      <ProjectArt art={project.art} />
+      <ProjectShot src={project.image} alt={project.imageAlt} />
       <div>
         <div className="project-year">
           {project.year} · {project.category}

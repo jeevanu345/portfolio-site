@@ -98,8 +98,8 @@ export default function Cursor() {
   useEffect(enableSnap, []);
   const { currentTheme, mode } = useThemeManager();
   const { primary, background } = currentTheme?.colors[mode] ?? {
-    primary: '#ff895f',
-    background: '#17171e',
+    primary: '#7ea8ff',
+    background: '#0c111d',
   };
   return (
     <style>{`:root {

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import projects from '../../data/projects.json';
 import {
-  ProjectArt,
+  ProjectShot,
   type ProjectCardProps,
 } from '../../components/ProjectCard';
 
@@ -39,10 +39,10 @@ export default function CaseStudy({ project }: { project: CaseProject }) {
         </a>
       </Link>
       <header>
-        <ProjectArt art={project.art} />
         <p className="portfolio-label">{project.category}</p>
         <h1>{project.title}</h1>
         <p>{project.tagline}</p>
+        <ProjectShot src={project.image} alt={project.imageAlt} />
         {project.demo_url && (
           <a className="action" href={project.demo_url}>
             Open live demo <ArrowUpRight size={17} />
