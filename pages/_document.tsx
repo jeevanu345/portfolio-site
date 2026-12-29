@@ -38,7 +38,7 @@ class MyDocument extends Document {
 
           {/* Performance optimizations */}
           <meta name="format-detection" content="telephone=no" />
-          <meta name="theme-color" content="#000000" />
+          <meta name="theme-color" content="#f7f9fc" />
           <meta name="mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta
@@ -51,7 +51,7 @@ class MyDocument extends Document {
           <link rel="prefetch" href="/projects" />
         </Head>
         <body className="transition-colors duration-300 custom-scroll-bar-x">
-          {/* Every visit starts in dark mode; switching to light lasts for that visit. */}
+          {/* Every visit starts in light mode; switching to dark lasts for that visit. */}
           <script
             dangerouslySetInnerHTML={{
               __html: "try{localStorage.removeItem('theme')}catch(e){}",

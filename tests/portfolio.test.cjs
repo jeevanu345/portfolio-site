@@ -413,14 +413,23 @@ test('pages change with one quiet fade and headings carry no ornament', () => {
   assert.match(motion, /getElementById\('main'\)[\s\S]*?animate/);
 });
 
-test('every visit starts in dark mode', () => {
+test('every visit starts in light mode', () => {
   const read = file => require('node:fs').readFileSync(require.resolve('../' + file), 'utf8');
-  assert.match(read('pages/_app.tsx'), /defaultTheme="dark"/);
+  assert.match(read('pages/_app.tsx'), /defaultTheme="light"/);
   const page = read('pages/_document.tsx');
   assert.match(page, /localStorage\.removeItem\('theme'\)/);
   assert.ok(page.indexOf("removeItem('theme')") < page.indexOf('<Main />'), 'runs before the theme is read');
-  // The server draws the dark-mode controls, matching what the browser shows first.
-  assert.match(read('hooks/useThemeManager.ts'), /resolvedTheme === 'light' \? 'light' : 'dark'/);
+  // The server draws the light-mode controls, matching what the browser shows first.
+  assert.match(read('hooks/useThemeManager.ts'), /resolvedTheme === 'dark' \? 'dark' : 'light'/);
+  // The browser bar matches the light page too.
+  for (const file of ['pages/_document.tsx', 'components/meta/MetaTags.tsx']) {
+    assert.match(read(file), /name="theme-color" content="#f7f9fc"/, file);
+  }
+});
+
+test('the chat does not name where messages are sent', () => {
+  const panel = require('node:fs').readFileSync(require.resolve('../components/ChatPanel.tsx'), 'utf8');
+  assert.doesNotMatch(panel, /NVIDIA/i);
 });
 
 test('the introduction stays still', () => {

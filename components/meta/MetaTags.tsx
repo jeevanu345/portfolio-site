@@ -91,7 +91,7 @@ export default function MetaTags() {
         color="#000000"
       />
       <meta name="msapplication-TileColor" content="#000000" />
-      <meta name="theme-color" content="#000000" />
+      <meta name="theme-color" content="#f7f9fc" />
 
       <title>{title}</title>
       <link rel="canonical" href={canonical} />

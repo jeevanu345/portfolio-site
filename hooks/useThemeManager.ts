@@ -79,9 +79,9 @@ export const useThemeState = (): UseThemeManagerReturn => {
     originalMode: 'light' | 'dark';
   }>(inactivePreview);
 
-  // Get current mode from next-themes. Dark until told otherwise, so the server
+  // Get current mode from next-themes. Light until told otherwise, so the server
   // draws the same controls the browser shows first.
-  const mode = resolvedTheme === 'light' ? 'light' : 'dark';
+  const mode = resolvedTheme === 'dark' ? 'dark' : 'light';
 
   // Initialize theme on mount (only once)
   useEffect(() => {

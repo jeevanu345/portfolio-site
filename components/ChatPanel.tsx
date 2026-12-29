@@ -180,8 +180,8 @@ export default function ChatPanel({
       >
         <p className="text-xs text-muted-foreground">
           {persistent
-            ? 'Chat stays in this tab until you close it or start a new chat. Messages go to NVIDIA.'
-            : 'Storage unavailable. Chat lasts until you leave. Messages go to NVIDIA.'}
+            ? 'Chat stays in this tab until you close it or start a new chat.'
+            : 'Storage unavailable. Chat lasts until you leave.'}
         </p>
         {loading && (
           <button
